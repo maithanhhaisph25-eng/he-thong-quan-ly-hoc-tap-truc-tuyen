@@ -1,12 +1,15 @@
-import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import CourseDetailPage from "./pages/CourseDetailPage";
+import LessonLearnPage from "./pages/LessonLearnPage";
 
-function App() {
+export default function App() {
   return (
-    <main style={{ padding: '24px', fontFamily: 'sans-serif' }}>
-      <h1>Hệ thống quản lý học tập trực tuyến (Mini LMS)</h1>
-      <p>Khung dự án Sprint 1 đã được khởi tạo.</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/courses/1" replace />} />
+        <Route path="/courses/:id" element={<CourseDetailPage />} />
+        <Route path="/courses/:id/learn/:lessonId" element={<LessonLearnPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export default App;
