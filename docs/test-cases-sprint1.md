@@ -1,0 +1,39 @@
+# Kịch Bản Kiểm Thử (Test Cases) - Sprint 1
+**Dự án:** Hệ thống Quản lý Học tập Trực tuyến (Mini LMS)  
+**Người thực hiện:** Trần Thị Cẩm Nhung (QA & Database Seeding)  
+**Cơ sở dữ liệu tham chiếu:** `database/schema.sql` & `database/seed.sql`
+
+---
+
+## 1. Quản lý Tài khoản & Phân quyền (Authentication & Roles)
+
+| Mã TC | Chức năng | Các bước thực hiện | Dữ liệu đầu vào | Kết quả mong đợi | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-01** | Đăng ký tài khoản mới (`student`) | 1. Gửi request `POST /api/auth/register`<br>2. Nhập đầy đủ `full_name`, `email`, `password` (không truyền `role`) | `email`: `newstudent@minilms.edu.vn`<br>`password`: `123456` | Trả về HTTP `201`, tạo bản ghi mới trong bảng `users` với `role = 'student'` và mật khẩu đã mã hóa (`password_hash`). | Pending |
+| **TC-02** | Đăng ký trùng email | 1. Gửi request `POST /api/auth/register` với email đã tồn tại trong `seed.sql` | `email`: `student1@minilms.edu.vn` | Trả về lỗi HTTP `400` hoặc `409` (vi phạm ràng buộc `UNIQUE` cột `email`), không tạo bản ghi trùng. | Pending |
+| **TC-03** | Đăng nhập thành công | 1. Gửi request `POST /api/auth/login` với tài khoản hợp lệ đã đăng ký | `email` & `password` hợp lệ | Trả về HTTP `200`, kèm token xác thực và thông tin `id`, `full_name`, `role`. | Pending |
+| **TC-04** | Đăng nhập sai mật khẩu | 1. Gửi request `POST /api/auth/login` với email đúng nhưng sai mật khẩu | `email`: `student1@minilms.edu.vn`<br>`password`: `wrongpass` | Trả về lỗi HTTP `401 Unauthorized`, thông báo sai thông tin đăng nhập. | Pending |
+| **TC-05** | Kiểm tra phân quyền tạo khóa học | 1. Đăng nhập bằng tài khoản `student` (`id = 3`)<br>2. Gọi API `POST /api/courses` để tạo khóa học | Token của `student1@minilms.edu.vn` | Trả về lỗi HTTP `403 Forbidden`, chỉ `instructor` hoặc `admin` mới được phép tạo khóa học. | Pending |
+
+---
+
+## 2. Quản lý Khóa học, Bài học & Ghi danh (Courses, Lessons & Enrollments)
+
+| Mã TC | Chức năng | Các bước thực hiện | Dữ liệu đầu vào | Kết quả mong đợi | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-06** | Xem danh sách khóa học | 1. Gọi API `GET /api/courses` | Không yêu cầu tham số | Trả về HTTP `200` cùng danh sách 2 khóa học mẫu từ `seed.sql` kèm thông tin giảng viên (`instructor_id = 2`). | Pending |
+| **TC-07** | Giảng viên tạo khóa học mới | 1. Đăng nhập bằng `instructor` (`id = 2`)<br>2. Gửi `POST /api/courses` với `title` và `description` | `title`: `Cấu Trúc Dữ Liệu & Giải Thuật`<br>`instructor_id`: `2` | Trả về HTTP `201`, lưu thành công khóa học mới vào bảng `courses`. | Pending |
+| **TC-08** | Xem danh sách bài học theo thứ tự | 1. Gọi API lấy chi tiết bài học của khóa học `id = 1` | `course_id = 1` | Trả về đầy đủ các bài học trong bảng `lessons` sắp xếp tăng dần theo `order_index` (`1`, `2`). | Pending |
+| **TC-09** | Sinh viên đăng ký khóa học hợp lệ | 1. Đăng nhập bằng `student` (`id = 4` - Lê Hoàng Nam)<br>2. Gửi yêu cầu ghi danh vào khóa học `id = 2` | `user_id = 4`, `course_id = 2` | Trả về HTTP `201`, thêm mới 1 bản ghi vào bảng `enrollments`. | Pending |
+| **TC-10** | Ngăn chặn đăng ký trùng khóa học | 1. Đăng nhập bằng `student` (`id = 3` - Trần Thị Cẩm Nhung)<br>2. Gửi yêu cầu ghi danh lại vào khóa học `id = 1` (đã có trong `seed.sql`) | `user_id = 3`, `course_id = 1` | Hệ thống từ chối ghi danh trùng (bắt lỗi `UNIQUE KEY uq_user_course`), trả về HTTP `400` hoặc `409`. | Pending |
+
+---
+
+## 3. Làm Bài Trắc Nghiệm & Tự Động Chấm Điểm (Quizzes & Submissions)
+
+| Mã TC | Chức năng | Các bước thực hiện | Dữ liệu đầu vào | Kết quả mong đợi | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-11** | Lấy danh sách câu hỏi trắc nghiệm | 1. Gọi API lấy đề thi của `quiz_id = 1` | `quiz_id = 1` | Trả về 3 câu hỏi (`id = 1, 2, 3`) cùng 4 phương án `option_a`..`option_d` (không lộ `correct_option` cho sinh viên). | Pending |
+| **TC-12** | Nộp bài đúng 100% câu hỏi | 1. Đăng nhập `student` (`id = 3`)<br>2. Nộp đáp án khớp toàn bộ `correct_option` của `quiz_id = 1` | Câu 1: `B`, Câu 2: `B`, Câu 3: `C` | Hệ thống tự động chấm `score = 10.00`, lưu bản ghi vào bảng `quiz_submissions` và trả về điểm số. | Pending |
+| **TC-13** | Nộp bài đúng một phần | 1. Đăng nhập `student` (`id = 3`)<br>2. Nộp 2 câu đúng, 1 câu sai cho `quiz_id = 1` | Câu 1: `B`, Câu 2: `A`, Câu 3: `C` | Hệ thống tính đúng tỷ lệ điểm (`score = 6.67`) và lưu vào `quiz_submissions`. | Pending |
+| **TC-14** | Nộp bài sai toàn bộ hoặc bỏ trống | 1. Đăng nhập `student` (`id = 4`)<br>2. Nộp đáp án sai hết cho `quiz_id = 1` | Câu 1: `A`, Câu 2: `A`, Câu 3: `A` | Hệ thống chấm `score = 0.00`, không gây lỗi chia cho 0 hay lỗi kiểu dữ liệu `DECIMAL(5,2)`. | Pending |
