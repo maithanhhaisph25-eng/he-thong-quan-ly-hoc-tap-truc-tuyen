@@ -1,5 +1,3 @@
-mkdir -p src/data
-cat << 'EOF' > src/data/mockCourses.js
 export const mockCourses = [
   {
     id: 1,
@@ -42,4 +40,3 @@ export const mockCourses = [
       "Thực hành viết test case, kiểm thử chức năng, kiểm thử API và lập kế hoạch đảm bảo chất lượng."
   }
 ];
-EOF
