@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 
 function getCurrentUser() {
   try {
@@ -17,9 +17,29 @@ function getCurrentUser() {
   return null;
 }
 
+function getYoutubeEmbedUrl(url) {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes("youtu.be")) {
+      const id = parsed.pathname.replace("/", "");
+      return id ? `https://www.youtube.com/embed/${id}` : "";
+    }
+    if (parsed.hostname.includes("youtube.com")) {
+      const v = parsed.searchParams.get("v");
+      if (v) return `https://www.youtube.com/embed/${v}`;
+      if (parsed.pathname.startsWith("/embed/")) return url;
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
 export default function LessonLearnPage() {
   const { id, lessonId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const currentUser = getCurrentUser();
   const role = (currentUser?.role || "").toLowerCase();
@@ -32,29 +52,79 @@ export default function LessonLearnPage() {
     }
   }, [currentUser, navigate]);
 
-  const lessons = [
+  const initialLessons = [
     {
       id: "101",
       title: "Bài 1: Tổng quan về Công nghệ phần mềm",
+      videoUrl: "",
       content:
         "Công nghệ phần mềm là lĩnh vực áp dụng các nguyên lý kỹ thuật vào việc thiết kế, phát triển, kiểm thử và bảo trì phần mềm một cách có hệ thống.",
     },
     {
       id: "102",
       title: "Bài 2: Quy trình Agile & Khung làm việc Scrum",
+      videoUrl: "",
       content:
         "Scrum chia dự án thành các chu kỳ ngắn (Sprint từ 1-4 tuần) giúp nhóm liên tục bàn giao sản phẩm hoạt động được và thích ứng nhanh với thay đổi.",
     },
     {
       id: "103",
       title: "Bài 3: Quản lý mã nguồn nhóm với Git & GitHub",
+      videoUrl: "",
       content:
         "Mỗi thành viên làm việc trên một nhánh (branch) riêng biệt và tạo Pull Request để kiểm tra chéo mã nguồn trước khi gộp vào nhánh chính main.",
     },
   ];
 
-  const currentLesson = lessons.find((l) => l.id === lessonId) || lessons[0];
+  const [lessons, setLessons] = useState(() => {
+    const stateLesson = location.state?.lesson;
+    if (stateLesson && String(stateLesson.id)) {
+      const targetId = String(stateLesson.id);
+      const exists = initialLessons.some((l) => l.id === targetId);
+      if (exists) {
+        return initialLessons.map((l) =>
+          l.id === targetId
+            ? {
+                ...l,
+                title: stateLesson.title || l.title,
+                videoUrl: stateLesson.videoUrl || l.videoUrl || "",
+                content: stateLesson.content || l.content,
+              }
+            : l
+        );
+      }
+      return [
+        ...initialLessons,
+        {
+          id: targetId,
+          title: stateLesson.title || `Bài học ${targetId}`,
+          videoUrl: stateLesson.videoUrl || "",
+          content: stateLesson.content || "Nội dung đang được cập nhật.",
+        },
+      ];
+    }
+    return initialLessons;
+  });
+
+  const currentLesson =
+    lessons.find((l) => String(l.id) === String(lessonId)) || lessons[0];
+
   const [completedIds, setCompletedIds] = useState([]);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState({
+    title: currentLesson.title,
+    videoUrl: currentLesson.videoUrl || "",
+    content: currentLesson.content || "",
+  });
+
+  useEffect(() => {
+    setIsEditing(false);
+    setEditForm({
+      title: currentLesson.title,
+      videoUrl: currentLesson.videoUrl || "",
+      content: currentLesson.content || "",
+    });
+  }, [currentLesson.id, currentLesson.title, currentLesson.videoUrl, currentLesson.content]);
 
   const markAsCompleted = () => {
     if (!completedIds.includes(currentLesson.id)) {
@@ -62,7 +132,31 @@ export default function LessonLearnPage() {
     }
   };
 
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    if (!editForm.title.trim()) {
+      alert("Vui lòng nhập tiêu đề bài giảng!");
+      return;
+    }
+    setLessons((prev) =>
+      prev.map((item) =>
+        item.id === currentLesson.id
+          ? {
+              ...item,
+              title: editForm.title.trim(),
+              videoUrl: editForm.videoUrl.trim(),
+              content: editForm.content.trim(),
+            }
+          : item
+      )
+    );
+    setIsEditing(false);
+    alert("Đã cập nhật bài giảng!");
+  };
+
   if (!currentUser) return null;
+
+  const embedUrl = getYoutubeEmbedUrl(currentLesson.videoUrl);
 
   return (
     <div style={{ display: "flex", minHeight: "85vh", fontFamily: "sans-serif" }}>
@@ -87,7 +181,7 @@ export default function LessonLearnPage() {
 
         <h4 style={{ margin: "0 0 12px 0" }}>Danh sách bài giảng</h4>
         {lessons.map((lesson) => {
-          const isActive = lesson.id === currentLesson.id;
+          const isActive = String(lesson.id) === String(currentLesson.id);
           const isDone = completedIds.includes(lesson.id);
           return (
             <div
@@ -111,19 +205,121 @@ export default function LessonLearnPage() {
 
       <div style={{ flex: 1, padding: "30px 40px" }}>
         <h2>{currentLesson.title}</h2>
+
+        {currentLesson.videoUrl && (
+          <div style={{ marginBottom: "20px" }}>
+            {embedUrl ? (
+              <iframe
+                width="100%"
+                height="360"
+                src={embedUrl}
+                title={currentLesson.title}
+                allowFullScreen
+                style={{ border: "1px solid #ddd", borderRadius: "8px" }}
+              />
+            ) : (
+              <div style={{ padding: "12px 16px", background: "#eef4ff", borderRadius: "8px" }}>
+                🎬 Link video bài giảng:{" "}
+                <a href={currentLesson.videoUrl} target="_blank" rel="noreferrer">
+                  {currentLesson.videoUrl}
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+
         <div
           style={{
             background: "#f9f9f9",
             padding: "24px",
             borderRadius: "8px",
             lineHeight: "1.8",
-            minHeight: "220px",
+            minHeight: "180px",
             marginBottom: "20px",
             border: "1px solid #eee",
           }}
         >
           {currentLesson.content}
         </div>
+
+        {isStaff && isEditing && (
+          <form
+            onSubmit={handleSaveEdit}
+            style={{
+              background: "#fafaff",
+              border: "1px solid #d8d4f2",
+              borderRadius: "8px",
+              padding: "18px",
+              marginBottom: "20px",
+            }}
+          >
+            <h4 style={{ marginTop: 0, color: "#403294" }}>Chỉnh sửa bài giảng</h4>
+            <div style={{ marginBottom: "10px" }}>
+              <label style={{ display: "block", fontWeight: "bold", marginBottom: "4px" }}>
+                Tiêu đề bài giảng
+              </label>
+              <input
+                type="text"
+                value={editForm.title}
+                onChange={(e) => setEditForm((prev) => ({ ...prev, title: e.target.value }))}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #ccc", boxSizing: "border-box" }}
+              />
+            </div>
+            <div style={{ marginBottom: "10px" }}>
+              <label style={{ display: "block", fontWeight: "bold", marginBottom: "4px" }}>
+                Link video bài giảng
+              </label>
+              <input
+                type="text"
+                value={editForm.videoUrl}
+                onChange={(e) => setEditForm((prev) => ({ ...prev, videoUrl: e.target.value }))}
+                placeholder="https://www.youtube.com/watch?v=..."
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #ccc", boxSizing: "border-box" }}
+              />
+            </div>
+            <div style={{ marginBottom: "12px" }}>
+              <label style={{ display: "block", fontWeight: "bold", marginBottom: "4px" }}>
+                Nội dung bài học
+              </label>
+              <textarea
+                rows={4}
+                value={editForm.content}
+                onChange={(e) => setEditForm((prev) => ({ ...prev, content: e.target.value }))}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #ccc", boxSizing: "border-box" }}
+              />
+            </div>
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button
+                type="submit"
+                style={{
+                  padding: "8px 16px",
+                  background: "#0052cc",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "6px",
+                  cursor: "pointer",
+                  fontWeight: "bold",
+                }}
+              >
+                Lưu bài giảng
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                style={{
+                  padding: "8px 14px",
+                  background: "#e2e8f0",
+                  color: "#1e293b",
+                  border: "none",
+                  borderRadius: "6px",
+                  cursor: "pointer",
+                }}
+              >
+                Hủy
+              </button>
+            </div>
+          </form>
+        )}
 
         <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
           <button
@@ -156,7 +352,7 @@ export default function LessonLearnPage() {
 
           {isStaff && (
             <button
-              onClick={() => alert("Chức năng chỉnh sửa bài giảng dành cho Giảng viên / Admin!")}
+              onClick={() => setIsEditing((prev) => !prev)}
               style={{
                 padding: "10px 18px",
                 background: "#6554c0",
@@ -166,7 +362,7 @@ export default function LessonLearnPage() {
                 cursor: "pointer",
               }}
             >
-              Chỉnh sửa bài giảng
+              {isEditing ? "Đóng chỉnh sửa" : "Chỉnh sửa bài giảng"}
             </button>
           )}
         </div>
