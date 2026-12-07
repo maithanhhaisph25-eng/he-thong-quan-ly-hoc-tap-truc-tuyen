@@ -118,3 +118,17 @@ def login_user(conn, data: dict):
         return {"error": f"Lỗi cơ sở dữ liệu: {err}"}, 500
     finally:
         cursor.close()
+
+def decode_token(token: str):
+    try:
+        return jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM]), None
+    except jwt.ExpiredSignatureError:
+        return None, "Token đã hết hạn."
+    except jwt.InvalidTokenError:
+        return None, "Token không hợp lệ."
+
+
+def extract_bearer_token(auth_header: str):
+    if not auth_header or not auth_header.startswith("Bearer "):
+        return None
+    return auth_header.split(" ", 1)[1].strip()
