@@ -336,19 +336,46 @@ export default function LessonLearnPage() {
             {completedIds.includes(currentLesson.id) ? "Đã hoàn thành bài học ✓" : "Đánh dấu hoàn thành"}
           </button>
 
-          <button
-            onClick={() => alert("Chức năng làm bài trắc nghiệm (Quiz) sẽ kết nối ở Sprint 2!")}
-            style={{
-              padding: "10px 18px",
-              background: "#ff991f",
-              color: "#fff",
-              border: "none",
-              borderRadius: "6px",
-              cursor: "pointer",
-            }}
-          >
-            Làm bài kiểm tra (Quiz)
-          </button>
+        <button
+  onClick={() => {
+    if (!role) {
+      alert("Vui lòng đăng nhập để làm bài kiểm tra (Quiz)!");
+      return;
+    }
+    alert("Chức năng làm bài trắc nghiệm (Quiz) sẽ kết nối ở Sprint 2!");
+  }}
+  style={{
+    padding: "10px 18px",
+    background: "#ff991f",
+    color: "#fff",
+    border: "none",
+    borderRadius: "6px",
+    cursor: "pointer",
+  }}
+>
+  Làm bài kiểm tra (Quiz)
+</button>
+{isStaff && (
+  <button
+    onClick={() => {
+      if (!role) {
+        alert("Vui lòng đăng nhập để quản lý Quiz!");
+        return;
+      }
+      alert("Chức năng tạo/quản lý Quiz sẽ kết nối ở Sprint 2!");
+    }}
+    style={{
+      padding: "10px 18px",
+      background: "#1976d2",
+      color: "#fff",
+      border: "none",
+      borderRadius: "6px",
+      cursor: "pointer",
+    }}
+  >
+    Quản lý Quiz
+  </button>
+)}
 
           {isStaff && (
             <button
