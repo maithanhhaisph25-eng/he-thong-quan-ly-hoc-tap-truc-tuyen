@@ -2,11 +2,31 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 
+function getCurrentUser() {
+  try {
+    const rawUser = localStorage.getItem("user");
+    if (rawUser) return JSON.parse(rawUser);
+
+    const token = localStorage.getItem("token");
+    if (token && token.split(".").length === 3) {
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      return { email: payload.email, role: payload.role };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export default function CourseDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [course, setCourse] = useState(null);
   const [enrolled, setEnrolled] = useState(false);
+
+  const currentUser = getCurrentUser();
+  const role = (currentUser?.role || "").toLowerCase();
+  const isStaff = role === "instructor" || role === "admin";
 
   const mockCourse = {
     id: id || 1,
@@ -29,8 +49,22 @@ export default function CourseDetailPage() {
   }, [id]);
 
   const handleEnroll = () => {
+    if (!currentUser) {
+      alert("Vui lòng đăng nhập tài khoản Sinh viên để đăng ký khóa học!");
+      navigate("/login");
+      return;
+    }
     setEnrolled(true);
     alert("Đăng ký khóa học thành công!");
+  };
+
+  const handleOpenLesson = (lessonId) => {
+    if (!currentUser) {
+      alert("Vui lòng đăng nhập để xem nội dung bài học!");
+      navigate("/login");
+      return;
+    }
+    navigate(`/courses/${course.id}/learn/${lessonId}`);
   };
 
   if (!course) return <div style={{ padding: "20px" }}>Đang tải thông tin khóa học...</div>;
@@ -38,13 +72,62 @@ export default function CourseDetailPage() {
   return (
     <div style={{ maxWidth: "900px", margin: "30px auto", padding: "0 20px", fontFamily: "sans-serif" }}>
       <div style={{ background: "#f4f6f9", padding: "24px", borderRadius: "10px", marginBottom: "24px" }}>
-        <h1 style={{ margin: "0 0 10px 0" }}>{course.title}</h1>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
+          <h1 style={{ margin: "0 0 10px 0" }}>{course.title}</h1>
+          {currentUser && (
+            <span
+              style={{
+                padding: "4px 10px",
+                borderRadius: "12px",
+                background: isStaff ? "#eae6ff" : "#e3fcef",
+                color: isStaff ? "#403294" : "#006644",
+                fontSize: "12px",
+                fontWeight: "bold",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Vai trò: {role.toUpperCase()}
+            </span>
+          )}
+        </div>
+
         <p style={{ color: "#555", margin: "0 0 12px 0" }}>
           Giảng viên: <strong>{course.instructor}</strong>
         </p>
         <p style={{ lineHeight: "1.6" }}>{course.description}</p>
 
-        {!enrolled ? (
+        {isStaff ? (
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            <button
+              onClick={() => handleOpenLesson(course.lessons[0].id)}
+              style={{
+                padding: "10px 20px",
+                background: "#00875a",
+                color: "#fff",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer",
+                fontWeight: "bold",
+              }}
+            >
+              Xem trước nội dung bài học →
+            </button>
+            <button
+              onClick={() => alert("Chức năng chỉnh sửa khóa học & thêm bài học dành cho Giảng viên/Admin!")}
+              style={{
+                padding: "10px 20px",
+                background: "#6554c0",
+                color: "#fff",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer",
+                fontWeight: "bold",
+              }}
+            >
+              + Quản lý / Thêm bài học
+            </button>
+          </div>
+        ) : !enrolled ? (
           <button
             onClick={handleEnroll}
             style={{
@@ -57,11 +140,11 @@ export default function CourseDetailPage() {
               fontWeight: "bold",
             }}
           >
-            Đăng ký khóa học này
+            {currentUser ? "Đăng ký khóa học này" : "Đăng nhập để đăng ký học"}
           </button>
         ) : (
           <button
-            onClick={() => navigate(`/courses/${course.id}/learn/${course.lessons[0].id}`)}
+            onClick={() => handleOpenLesson(course.lessons[0].id)}
             style={{
               padding: "10px 20px",
               background: "#00875a",
@@ -82,7 +165,7 @@ export default function CourseDetailPage() {
         {course.lessons?.map((lesson, index) => (
           <div
             key={lesson.id}
-            onClick={() => navigate(`/courses/${course.id}/learn/${lesson.id}`)}
+            onClick={() => handleOpenLesson(lesson.id)}
             style={{
               display: "flex",
               justifyContent: "space-between",

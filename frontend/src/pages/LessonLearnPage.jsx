@@ -1,9 +1,36 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+
+function getCurrentUser() {
+  try {
+    const rawUser = localStorage.getItem("user");
+    if (rawUser) return JSON.parse(rawUser);
+
+    const token = localStorage.getItem("token");
+    if (token && token.split(".").length === 3) {
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      return { email: payload.email, role: payload.role };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 export default function LessonLearnPage() {
   const { id, lessonId } = useParams();
   const navigate = useNavigate();
+
+  const currentUser = getCurrentUser();
+  const role = (currentUser?.role || "").toLowerCase();
+  const isStaff = role === "instructor" || role === "admin";
+
+  useEffect(() => {
+    if (!currentUser) {
+      alert("Vui lòng đăng nhập để truy cập trang học bài!");
+      navigate("/login");
+    }
+  }, [currentUser, navigate]);
 
   const lessons = [
     {
@@ -35,6 +62,8 @@ export default function LessonLearnPage() {
     }
   };
 
+  if (!currentUser) return null;
+
   return (
     <div style={{ display: "flex", minHeight: "85vh", fontFamily: "sans-serif" }}>
       <div style={{ width: "300px", borderRight: "1px solid #ddd", background: "#fafafa", padding: "16px" }}>
@@ -51,6 +80,11 @@ export default function LessonLearnPage() {
         >
           ← Quay lại chi tiết khóa học
         </button>
+
+        <div style={{ marginBottom: "12px", fontSize: "12px", color: "#555" }}>
+          Vai trò hiện tại: <strong>{(role || "unknown").toUpperCase()}</strong>
+        </div>
+
         <h4 style={{ margin: "0 0 12px 0" }}>Danh sách bài giảng</h4>
         {lessons.map((lesson) => {
           const isActive = lesson.id === currentLesson.id;
@@ -91,7 +125,7 @@ export default function LessonLearnPage() {
           {currentLesson.content}
         </div>
 
-        <div style={{ display: "flex", gap: "12px" }}>
+        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
           <button
             onClick={markAsCompleted}
             style={{
@@ -105,6 +139,7 @@ export default function LessonLearnPage() {
           >
             {completedIds.includes(currentLesson.id) ? "Đã hoàn thành bài học ✓" : "Đánh dấu hoàn thành"}
           </button>
+
           <button
             onClick={() => alert("Chức năng làm bài trắc nghiệm (Quiz) sẽ kết nối ở Sprint 2!")}
             style={{
@@ -118,6 +153,22 @@ export default function LessonLearnPage() {
           >
             Làm bài kiểm tra (Quiz)
           </button>
+
+          {isStaff && (
+            <button
+              onClick={() => alert("Chức năng chỉnh sửa bài giảng dành cho Giảng viên / Admin!")}
+              style={{
+                padding: "10px 18px",
+                background: "#6554c0",
+                color: "#fff",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer",
+              }}
+            >
+              Chỉnh sửa bài giảng
+            </button>
+          )}
         </div>
       </div>
     </div>
