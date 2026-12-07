@@ -39,6 +39,17 @@
 | **TC-14** | Nộp bài sai toàn bộ hoặc bỏ trống | 1. Đăng nhập `student` (`id = 4`)<br>2. Nộp đáp án sai hết cho `quiz_id = 1` | Câu 1: `A`, Câu 2: `A`, Câu 3: `A` | Hệ thống chấm `score = 0.00`, không gây lỗi chia cho 0 hay lỗi kiểu dữ liệu `DECIMAL(5,2)`. | Pending |
 ---
 
+### Tổng hợp tiến độ kiểm thử RBAC (HTQLHTTP-36)
+
+- **Tổng số test case:** 8 (`TC-15` – `TC-22`)
+- **Pass:** 0 | **Fail:** 0 | **Pending:** 8
+
+| Vai trò | Phạm vi kiểm tra chính | Mã TC liên quan |
+| :--- | :--- | :--- |
+| **Chưa xác thực / Token sai** | Bị từ chối truy cập API bảo vệ (`401`) | `TC-15` |
+| **Student** | Xem thông tin cá nhân, bị chặn API/route/thao tác quyền cao (`403` / `ProtectedRoute`), chỉ học & làm quiz | `TC-16`, `TC-18` – `TC-22` |
+| **Instructor & Admin** | Xác thực vai trò, truy cập route/chức năng được cấp quyền, quản lý khóa học/bài học/quiz | `TC-16`, `TC-17`, `TC-19` – `TC-22` |
+
 ## 4. Kiểm Thử Phân Quyền Theo Vai Trò - US02 (RBAC: Student, Instructor, Admin)
 
 | Mã TC | Chức năng | Các bước thực hiện | Dữ liệu đầu vào | Kết quả mong đợi | Trạng thái |
