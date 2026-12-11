@@ -393,6 +393,98 @@ export default function LessonLearnPage() {
             </button>
           )}
         </div>
+{showQuiz && (
+  <div
+    style={{
+      marginTop: "16px",
+      padding: "16px",
+      border: "1px solid #d0d7de",
+      borderRadius: "8px",
+      background: "#f8fafc",
+    }}
+  >
+    <h3 style={{ marginTop: 0 }}>Bài kiểm tra trắc nghiệm</h3>
+
+    {quizQuestions.map((q, index) => (
+      <div key={q.id} style={{ marginBottom: "14px" }}>
+        <p style={{ fontWeight: "bold", marginBottom: "6px" }}>{q.question}</p>
+        {q.options.map((opt) => (
+          <label
+            key={opt}
+            style={{ display: "block", marginBottom: "4px", cursor: "pointer" }}
+          >
+            <input
+              type="radio"
+              name={`question-${index}`}
+              value={opt}
+              disabled={Boolean(submittedResult)}
+              checked={selectedAnswers[q.id] === opt}
+              onChange={() =>
+                setSelectedAnswers((prev) => ({ ...prev, [q.id]: opt }))
+              }
+            />{" "}
+            {opt}
+          </label>
+        ))}
+      </div>
+    ))}
+
+    {!submittedResult ? (
+      <button
+        onClick={() => {
+          const unanswered = quizQuestions.filter((q) => !selectedAnswers[q.id]);
+          if (unanswered.length > 0) {
+            alert("Bạn hãy chọn đáp án cho tất cả câu hỏi trước khi nộp bài!");
+            return;
+          }
+
+          let correctCount = 0;
+          quizQuestions.forEach((q) => {
+            if (selectedAnswers[q.id] === q.correctAnswer) {
+              correctCount += 1;
+            }
+          });
+
+          const score = Math.round((correctCount / quizQuestions.length) * 100) / 10;
+          setSubmittedResult({
+            correctCount,
+            total: quizQuestions.length,
+            score,
+            answers: selectedAnswers,
+          });
+        }}
+        style={{
+          padding: "10px 20px",
+          background: "#1565c0",
+          color: "#fff",
+          border: "none",
+          borderRadius: "6px",
+          cursor: "pointer",
+        }}
+      >
+        Nộp bài
+      </button>
+    ) : (
+      <div
+        style={{
+          marginTop: "12px",
+          padding: "12px",
+          borderRadius: "6px",
+          background: "#e8f5e9",
+          border: "1px solid #81c784",
+        }}
+      >
+        <p style={{ margin: "0 0 6px 0", fontWeight: "bold" }}>
+          Đã nộp bài thành công!
+        </p>
+        <p style={{ margin: 0 }}>
+          Số câu đúng: {submittedResult.correctCount}/{submittedResult.total} — Điểm:{" "}
+<strong>{submittedResult.score}/10</strong>
+        </p>
+      </div>
+    )}
+  </div>
+)}
       </div>
     </div>
   );
