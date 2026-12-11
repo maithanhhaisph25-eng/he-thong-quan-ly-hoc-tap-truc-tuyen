@@ -32,6 +32,29 @@ function getCourseProgress(course) {
   const safeCompleted = Math.min(Math.max(completed, 0), totalLessons);
   const percent = Math.round((safeCompleted / totalLessons) * 100);
   return { completed: safeCompleted, total: totalLessons, percent };
+import axios from "axios";
+
+const API_BASE = "http://localhost:5000/api";
+
+function getCurrentUser() {
+  try {
+    const rawUser = localStorage.getItem("user");
+    if (rawUser) return JSON.parse(rawUser);
+
+    const token = localStorage.getItem("token");
+    if (token && token.split(".").length === 3) {
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      return { email: payload.email, role: payload.role };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function getAuthHeaders() {
+  const token = localStorage.getItem("token") || localStorage.getItem("access_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 export default function CourseListPage({
@@ -39,12 +62,35 @@ export default function CourseListPage({
   enrolledIds = [],
   onToggleEnroll,
   onSelectCourse,
+  onEditCourse,
+  onDeleteCourse,
 }) {
-  const safeCourses = Array.isArray(courses) ? courses : [];
-  const safeEnrolledIds = Array.isArray(enrolledIds) ? enrolledIds : [];
+
+  const currentUser = getCurrentUser();
+  const role = (currentUser?.role || "").toLowerCase();
+  const isStaff = role === "instructor" || role === "admin";
+
+  const handleDeleteClick = async (course) => {
+    const ok = window.confirm(
+      `Bạn có chắc muốn xóa khóa học "${course.title}" không?`
+    );
+    if (!ok) return;
+
+    try {
+      await axios.delete(`${API_BASE}/courses/${course.id}`, {
+        headers: getAuthHeaders(),
+      });
+    } catch {
+      // Fallback xóa local nếu backend chưa bật endpoint
+    }
+
+    if (typeof onDeleteCourse === "function") {
+      onDeleteCourse(course.id);
+    }
+  };
 
   return (
-    <div style={{ padding: "20px", maxWidth: "960px", margin: "0 auto", fontFamily: "sans-serif" }}>
+    <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
       <h2>Danh sách khóa học</h2>
 
       {safeCourses.length === 0 ? (
@@ -84,73 +130,61 @@ export default function CourseListPage({
                   )}
                 </div>
 
-                <p style={{ margin: "8px 0", color: "#444" }}>
-                  <strong>Giảng viên:</strong> {course.instructor} |{" "}
-                  <strong>Danh mục:</strong> {course.category || "Chung"}
-                </p>
-                <p style={{ margin: "8px 0", color: "#444" }}>
-                  <strong>Thời lượng:</strong> {course.duration || "Đang cập nhật"} |{" "}
-                  <strong>Số bài học:</strong> {progress.total}
-                </p>
-                <p style={{ margin: "8px 0 12px 0", lineHeight: "1.5" }}>{course.description}</p>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "10px",
+                  marginTop: "12px",
+                  flexWrap: "wrap",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => onToggleEnroll && onToggleEnroll(course.id)}
+                >
+                  {isEnrolled ? "Đã đăng ký (Hủy)" : "Đăng ký khóa học"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectCourse && onSelectCourse(course)}
+                >
+                  Xem chi tiết &amp; Bài học
+                </button>
 
-                <div style={{ marginBottom: "12px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", marginBottom: "4px" }}>
-                    <span>
-                      <strong>Tiến độ học tập:</strong> {progress.completed}/{progress.total} bài hoàn thành
-                    </span>
-                    <strong>{progress.percent}%</strong>
-                  </div>
-                  <div
-                    style={{
-                      width: "100%",
-                      height: "8px",
-                      background: "#ebecf0",
-                      borderRadius: "999px",
-                      overflow: "hidden",
-                    }}
-                  >
-                    <div
+                {isStaff && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onEditCourse && onEditCourse(course)}
                       style={{
-                        width: `${progress.percent}%`,
-                        height: "100%",
-                        background: progress.percent === 100 ? "#00875a" : "#0052cc",
-                        transition: "width 0.2s ease",
+                        background: "#ffab00",
+                        color: "#172b4d",
+                        border: "none",
+                        borderRadius: "4px",
+                        padding: "4px 10px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
                       }}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", gap: "10px", marginTop: "12px", flexWrap: "wrap" }}>
-                  <button
-                    onClick={() => onToggleEnroll && onToggleEnroll(course.id)}
-                    style={{
-                      padding: "8px 14px",
-                      borderRadius: "6px",
-                      border: "1px solid #0052cc",
-                      background: isEnrolled ? "#fff" : "#0052cc",
-                      color: isEnrolled ? "#0052cc" : "#fff",
-                      cursor: "pointer",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    {isEnrolled ? "Đã đăng ký (Hủy)" : "Đăng ký khóa học"}
-                  </button>
-                  <button
-                    onClick={() => onSelectCourse && onSelectCourse(course)}
-                    style={{
-                      padding: "8px 14px",
-                      borderRadius: "6px",
-                      border: "1px solid #00875a",
-                      background: "#00875a",
-                      color: "#fff",
-                      cursor: "pointer",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Xem chi tiết &amp; Bài học
-                  </button>
-                </div>
+                    >
+                      Sửa khóa học
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteClick(course)}
+                      style={{
+                        background: "#de350b",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: "4px",
+                        padding: "4px 10px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      Xóa khóa học
+                    </button>
+                  </>
+                )}
               </div>
             );
           })}
