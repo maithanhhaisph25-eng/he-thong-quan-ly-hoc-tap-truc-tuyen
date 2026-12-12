@@ -108,7 +108,149 @@ def cham_va_luu_quiz(conn, payload: dict):
         if cursor:
             cursor.close()
 
+VALID_OPTIONS = ("A", "B", "C", "D")
 
+
+def tao_bai_quiz(conn, course_id: int, title: str):
+    clean_title = str(title or "").strip()
+    if not clean_title:
+        raise ValueError("Tiêu đề bài quiz không được để trống.")
+
+    cid = int(course_id)
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO quizzes (course_id, title) VALUES (?, ?)",
+            (cid, clean_title),
+        )
+        conn.commit()
+        return {"course_id": cid, "title": clean_title}
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+
+
+def them_cau_hoi_quiz(
+    conn,
+    quiz_id: int,
+    question_text: str,
+    option_a: str,
+    option_b: str,
+    option_c: str,
+    option_d: str,
+    correct_option: str,
+):
+    qid = int(quiz_id)
+    q_text = str(question_text or "").strip()
+    opts = {
+        "A": str(option_a or "").strip(),
+        "B": str(option_b or "").strip(),
+        "C": str(option_c or "").strip(),
+        "D": str(option_d or "").strip(),
+    }
+    ans = str(correct_option or "").strip().upper()
+
+    if not q_text:
+        raise ValueError("Nội dung câu hỏi không được để trống.")
+    if not all(opts.values()):
+        raise ValueError("Cần nhập đủ cả 4 phương án A, B, C, D.")
+    if ans not in VALID_OPTIONS:
+        raise ValueError("Đáp án đúng phải là một trong các lựa chọn: A, B, C, D.")
+
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            INSERT INTO quiz_questions (
+                quiz_id, question_text, option_a, option_b, option_c, option_d, correct_option
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (qid, q_text, opts["A"], opts["B"], opts["C"], opts["D"], ans),
+        )
+        conn.commit()
+        return {
+            "quiz_id": qid,
+            "question_text": q_text,
+            "correct_option": ans,
+        }
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+
+
+def tao_quiz_kem_cau_hoi(conn, payload: dict):
+    if not isinstance(payload, dict):
+        return {"error": "Dữ liệu tạo quiz phải là một object."}, 400
+
+    title = str(payload.get("title") or "").strip()
+    course_id = payload.get("course_id")
+    questions = payload.get("questions") or []
+
+    if not title or course_id is None:
+        return {"error": "Vui lòng nhập đầy đủ course_id và title."}, 400
+    if not isinstance(questions, list) or len(questions) == 0:
+        return {"error": "Bài quiz cần có ít nhất 1 câu hỏi trắc nghiệm."}, 400
+
+    cursor = conn.cursor()
+    try:
+        cid = int(course_id)
+        cursor.execute(
+            "INSERT INTO quizzes (course_id, title) VALUES (?, ?)",
+            (cid, title),
+        )
+        cursor.execute("SELECT @@IDENTITY")
+        row = cursor.fetchone()
+        quiz_id = int(row[0]) if row and row[0] is not None else None
+
+        created_questions = []
+        for idx, q in enumerate(questions, start=1):
+            if not isinstance(q, dict):
+                raise ValueError(f"Câu hỏi thứ {idx} không hợp lệ.")
+            q_text = str(q.get("question_text") or "").strip()
+            opts = {
+                "A": str(q.get("option_a") or "").strip(),
+                "B": str(q.get("option_b") or "").strip(),
+                "C": str(q.get("option_c") or "").strip(),
+                "D": str(q.get("option_d") or "").strip(),
+            }
+            ans = str(q.get("correct_option") or "").strip().upper()
+
+            if not q_text or not all(opts.values()) or ans not in VALID_OPTIONS:
+                raise ValueError(
+                    f"Câu hỏi thứ {idx} thiếu nội dung, đủ 4 đáp án A-D, hoặc đáp án đúng A/B/C/D."
+                )
+
+            cursor.execute(
+                """
+                INSERT INTO quiz_questions (
+                    quiz_id, question_text, option_a, option_b, option_c, option_d, correct_option
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (quiz_id, q_text, opts["A"], opts["B"], opts["C"], opts["D"], ans),
+            )
+            created_questions.append({"order": idx, "question_text": q_text, "correct_option": ans})
+
+        conn.commit()
+        return {
+            "message": "Tạo bài quiz và danh sách câu hỏi thành công.",
+            "quiz_id": quiz_id,
+            "course_id": cid,
+            "title": title,
+            "total_questions": len(created_questions),
+            "questions": created_questions,
+        }, 201
+    except (ValueError, TypeError) as err:
+        conn.rollback()
+        return {"error": str(err)}, 400
+    except pyodbc.Error as err:
+        conn.rollback()
+        return {"error": f"Lỗi cơ sở dữ liệu khi tạo quiz: {err}"}, 500
+    finally:
+        cursor.close()
 if __name__ == "__main__":
     cau_hoi_mau = [
         {"id": 1, "correct_option": "A"},
@@ -123,3 +265,4 @@ if __name__ == "__main__":
     print("Ket qua cham:", kq["so_cau_dung"], "/", kq["tong_cau"], "-> Diem:", kq["diem"])
     print("SQL:", sql)
     print("Params:", params)
+
