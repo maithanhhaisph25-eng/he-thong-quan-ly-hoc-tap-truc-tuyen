@@ -1,3 +1,28 @@
+import axios from "axios";
+
+const API_BASE = "http://localhost:5000/api";
+
+function getCurrentUser() {
+  try {
+    const rawUser = localStorage.getItem("user");
+    if (rawUser) return JSON.parse(rawUser);
+
+    const token = localStorage.getItem("token");
+    if (token && token.split(".").length === 3) {
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      return { email: payload.email, role: payload.role };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function getAuthHeaders() {
+  const token = localStorage.getItem("token") || localStorage.getItem("access_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 function getCourseProgress(course) {
   const totalLessons = Array.isArray(course.lessons)
     ? course.lessons.length
@@ -32,29 +57,6 @@ function getCourseProgress(course) {
   const safeCompleted = Math.min(Math.max(completed, 0), totalLessons);
   const percent = Math.round((safeCompleted / totalLessons) * 100);
   return { completed: safeCompleted, total: totalLessons, percent };
-import axios from "axios";
-
-const API_BASE = "http://localhost:5000/api";
-
-function getCurrentUser() {
-  try {
-    const rawUser = localStorage.getItem("user");
-    if (rawUser) return JSON.parse(rawUser);
-
-    const token = localStorage.getItem("token");
-    if (token && token.split(".").length === 3) {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      return { email: payload.email, role: payload.role };
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-function getAuthHeaders() {
-  const token = localStorage.getItem("token") || localStorage.getItem("access_token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 export default function CourseListPage({
@@ -88,9 +90,8 @@ export default function CourseListPage({
       onDeleteCourse(course.id);
     }
   };
-
   return (
-    <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
+<div style={{ padding: "20px", fontFamily: "sans-serif" }}>
       <h2>Danh sách khóa học</h2>
 
       {safeCourses.length === 0 ? (
@@ -130,61 +131,62 @@ export default function CourseListPage({
                   )}
                 </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  gap: "10px",
-                  marginTop: "12px",
-                  flexWrap: "wrap",
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => onToggleEnroll && onToggleEnroll(course.id)}
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "10px",
+                    marginTop: "12px",
+                    flexWrap: "wrap",
+                  }}
                 >
-                  {isEnrolled ? "Đã đăng ký (Hủy)" : "Đăng ký khóa học"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectCourse && onSelectCourse(course)}
-                >
-                  Xem chi tiết &amp; Bài học
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleEnroll && onToggleEnroll(course.id)}
+                  >
+                    {isEnrolled ? "Đã đăng ký (Hủy)" : "Đăng ký khóa học"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelectCourse && onSelectCourse(course)}
+                  >
+                    Xem chi tiết &amp; Bài học
+                  </button>
 
-                {isStaff && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => onEditCourse && onEditCourse(course)}
-                      style={{
-                        background: "#ffab00",
-                        color: "#172b4d",
-                        border: "none",
-                        borderRadius: "4px",
-                        padding: "4px 10px",
-                        cursor: "pointer",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Sửa khóa học
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteClick(course)}
-                      style={{
-                        background: "#de350b",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: "4px",
-                        padding: "4px 10px",
-                        cursor: "pointer",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Xóa khóa học
-                    </button>
-                  </>
-                )}
+                  {isStaff && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onEditCourse && onEditCourse(course)}
+                        style={{
+                          background: "#ffab00",
+                          color: "#172b4d",
+                          border: "none",
+                          borderRadius: "4px",
+                          padding: "4px 10px",
+                          cursor: "pointer",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        Sửa khóa học
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteClick(course)}
+                        style={{
+                          background: "#de350b",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "4px",
+                          padding: "4px 10px",
+                          cursor: "pointer",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        Xóa khóa học
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             );
           })}
