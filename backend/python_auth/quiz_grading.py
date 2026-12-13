@@ -1,12 +1,30 @@
 import pyodbc
 
 
+def _parse_positive_int(value):
+    """Chuyển giá trị sang số nguyên dương (> 0); từ chối bool hoặc giá trị <= 0."""
+    if isinstance(value, bool) or value is None:
+        raise ValueError("Giá trị ID không hợp lệ.")
+    if isinstance(value, int):
+        parsed = value
+    elif isinstance(value, str) and value.strip():
+        parsed = int(value.strip())
+    else:
+        raise ValueError("Giá trị ID phải là số nguyên.")
+
+    if parsed <= 0:
+        raise ValueError("ID phải là số nguyên dương.")
+    return parsed
+
+
 def lay_danh_sach_cau_hoi(conn, quiz_id: int):
+    """Truy vấn danh sách câu hỏi và đáp án đúng theo quiz_id."""
+    ma_quiz = _parse_positive_int(quiz_id)
     cursor = conn.cursor()
     try:
         cursor.execute(
             "SELECT id, correct_option FROM quiz_questions WHERE quiz_id = ?",
-            (quiz_id,),
+            (ma_quiz,),
         )
         rows = cursor.fetchall()
         return [
@@ -18,6 +36,7 @@ def lay_danh_sach_cau_hoi(conn, quiz_id: int):
 
 
 def cham_diem_quiz(danh_sach_cau_hoi, dap_an_sinh_vien):
+    """So khớp đáp án sinh viên với đáp án đúng và tính điểm thang 10 (làm tròn 2 chữ số)."""
     tong_cau = len(danh_sach_cau_hoi)
     if tong_cau == 0:
         return {"so_cau_dung": 0, "tong_cau": 0, "diem": 0.0, "chi_tiet": []}
@@ -26,6 +45,8 @@ def cham_diem_quiz(danh_sach_cau_hoi, dap_an_sinh_vien):
     # Hỗ trợ cả key dạng int (1) hoặc str ("1") từ JSON request
     dap_an_chuan_hoa = {}
     for k, v in dap_an_an_toan.items():
+        if isinstance(k, bool):
+            continue
         try:
             dap_an_chuan_hoa[int(k)] = v
         except (ValueError, TypeError):
@@ -61,12 +82,19 @@ def cham_diem_quiz(danh_sach_cau_hoi, dap_an_sinh_vien):
 
 
 def tao_cau_lenh_luu_diem(quiz_id, student_id, diem):
+    """Tạo câu lệnh SQL và tham số lưu điểm vào bảng quiz_submissions."""
+    ma_quiz = _parse_positive_int(quiz_id)
+    ma_sinh_vien = _parse_positive_int(student_id)
     sql = "INSERT INTO quiz_submissions (quiz_id, student_id, score) VALUES (?, ?, ?)"
-    params = (int(quiz_id), int(student_id), float(diem))
+    params = (ma_quiz, ma_sinh_vien, float(diem))
     return sql, params
 
 
 def cham_va_luu_quiz(conn, payload: dict):
+    """Kiểm tra đầu vào, chấm điểm quiz và lưu kết quả vào DB có commit/rollback."""
+    if not isinstance(payload, dict):
+        return {"error": "Dữ liệu gửi lên phải là đối tượng JSON hợp lệ."}, 400
+
     quiz_id = payload.get("quiz_id")
     student_id = payload.get("student_id")
     answers = payload.get("answers")
@@ -79,12 +107,15 @@ def cham_va_luu_quiz(conn, payload: dict):
 
     cursor = None
     try:
-        danh_sach_cau_hoi = lay_danh_sach_cau_hoi(conn, int(quiz_id))
+        ma_quiz = _parse_positive_int(quiz_id)
+        ma_sinh_vien = _parse_positive_int(student_id)
+
+        danh_sach_cau_hoi = lay_danh_sach_cau_hoi(conn, ma_quiz)
         if not danh_sach_cau_hoi:
             return {"error": "Không tìm thấy câu hỏi nào cho quiz_id này."}, 404
 
         ket_qua = cham_diem_quiz(danh_sach_cau_hoi, answers)
-        sql, params = tao_cau_lenh_luu_diem(quiz_id, student_id, ket_qua["diem"])
+        sql, params = tao_cau_lenh_luu_diem(ma_quiz, ma_sinh_vien, ket_qua["diem"])
 
         cursor = conn.cursor()
         cursor.execute(sql, params)
@@ -92,8 +123,8 @@ def cham_va_luu_quiz(conn, payload: dict):
 
         return {
             "message": "Chấm điểm và lưu kết quả thành công.",
-            "quiz_id": int(quiz_id),
-            "student_id": int(student_id),
+            "quiz_id": ma_quiz,
+            "student_id": ma_sinh_vien,
             "score": ket_qua["diem"],
             "so_cau_dung": ket_qua["so_cau_dung"],
             "tong_cau": ket_qua["tong_cau"],
