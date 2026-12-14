@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-import { mockCourses } from "../data/mockCourses";
 
 const API_BASE = "http://localhost:5000/api";
 const STORAGE_COURSES_KEY = "mini_lms_courses_v1";
@@ -54,29 +53,23 @@ function getAuthHeaders() {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-function findCourseFromStorage(courseId) {
+function findCourseInStorage(courseId) {
   try {
     const raw = localStorage.getItem(STORAGE_COURSES_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        const found = parsed.find((item) => String(item.id) === String(courseId));
-        if (found) return found;
+        const matched = parsed.find((item) => String(item.id) === String(courseId));
+        if (matched) return matched;
       }
     }
   } catch {
     // Bỏ qua lỗi đọc localStorage
   }
-
-  if (Array.isArray(mockCourses)) {
-    const foundMock = mockCourses.find((item) => String(item.id) === String(courseId));
-    if (foundMock) return foundMock;
-  }
-
   return null;
 }
 
-function normalizeCourse(rawCourse, courseId) {
+function buildCourseData(rawCourse, courseId) {
   const base = rawCourse || {
     id: courseId || 1,
     title: "Nhập môn Công nghệ Phần mềm & Agile Scrum",
@@ -98,7 +91,7 @@ function normalizeCourse(rawCourse, courseId) {
     instructor: base.instructor || "Giảng viên",
     description:
       base.description ||
-      "Nội dung khóa học và danh sách bài giảng chi tiết trên hệ thống.",
+      "Khóa học trang bị kiến thức nền tảng về quy trình phát triển phần mềm, quản lý dự án với Jira và Git/GitHub.",
     lessons,
   };
 }
@@ -110,14 +103,13 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
   const stateCourse = location.state?.course || null;
 
   const initialCourse = useMemo(() => {
-    const matched = stateCourse || findCourseFromStorage(id);
-    return normalizeCourse(matched, id);
+    return buildCourseData(stateCourse || findCourseInStorage(id), id);
   }, [id, stateCourse]);
 
   const [course, setCourse] = useState(initialCourse);
   const [enrolled, setEnrolled] = useState(false);
 
-  // State CRUD bài học
+  // State CRUD bài học (HTQLHTTP-12)
   const [showLessonForm, setShowLessonForm] = useState(false);
   const [editingLessonId, setEditingLessonId] = useState(null);
   const [lessonForm, setLessonForm] = useState({
@@ -127,7 +119,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
     content: "",
   });
 
-  // State sửa thông tin khóa học
+  // State sửa thông tin khóa học (HTQLHTTP-11)
   const [isEditingCourse, setIsEditingCourse] = useState(false);
   const [courseForm, setCourseForm] = useState({
     title: initialCourse.title,
@@ -140,46 +132,13 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
   const isStaff = role === "instructor" || role === "admin";
 
   useEffect(() => {
-    const nextCourse = normalizeCourse(stateCourse || findCourseFromStorage(id), id);
-    setCourse(nextCourse);
+    const resolvedCourse = buildCourseData(stateCourse || findCourseInStorage(id), id);
+    setCourse(resolvedCourse);
     setCourseForm({
-      title: nextCourse.title,
-      instructor: nextCourse.instructor,
-      description: nextCourse.description,
+      title: resolvedCourse.title,
+      instructor: resolvedCourse.instructor,
+      description: resolvedCourse.description,
     });
-
-    let active = true;
-    fetch(`${API_BASE}/courses/${id}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        const apiCourse = data?.course || data;
-        if (!apiCourse || typeof apiCourse !== "object") return;
-        const merged = normalizeCourse(
-          {
-            ...nextCourse,
-            ...apiCourse,
-            lessons:
-              Array.isArray(apiCourse.lessons) && apiCourse.lessons.length > 0
-                ? apiCourse.lessons
-                : nextCourse.lessons,
-          },
-          id
-        );
-        setCourse(merged);
-        setCourseForm({
-          title: merged.title,
-          instructor: merged.instructor,
-          description: merged.description,
-        });
-      })
-      .catch(() => {
-        // Dùng dữ liệu local / mock nếu endpoint chưa sẵn sàng
-      });
-
-    return () => {
-      active = false;
-    };
   }, [id, stateCourse]);
 
   const handleEnroll = () => {
@@ -634,75 +593,4 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
       )}
 
       <h3>Nội dung khóa học ({course.lessons?.length || 0} bài học)</h3>
-      <div style={{ border: "1px solid #ddd", borderRadius: "8px", overflow: "hidden" }}>
-        {course.lessons?.map((lesson, index) => (
-          <div
-            key={lesson.id}
-            onClick={() => handleOpenLesson(lesson.id)}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: "12px",
-              padding: "14px 18px",
-              borderBottom: index < course.lessons.length - 1 ? "1px solid #eee" : "none",
-              cursor: "pointer",
-              background: "#fff",
-            }}
-          >
-            <div>
-              <div>📘 {lesson.title}</div>
-              {lesson.videoUrl && (
-                <div style={{ fontSize: "12px", color: "#0052cc", marginTop: "3px" }}>
-                  🎬 {lesson.videoUrl}
-                </div>
-              )}
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ color: "#777", fontSize: "14px", whiteSpace: "nowrap" }}>
-                {lesson.duration}
-              </span>
-              {isStaff && (
-                <>
-                  <button
-                    type="button"
-                    onClick={(e) => handleEditLessonClick(e, lesson)}
-                    style={{
-                      padding: "5px 10px",
-                      background: "#ffab00",
-                      color: "#172b4d",
-                      border: "none",
-                      borderRadius: "5px",
-                      cursor: "pointer",
-                      fontSize: "12px",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Sửa
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => handleDeleteLessonClick(e, lesson.id)}
-                    style={{
-                      padding: "5px 10px",
-                      background: "#de350b",
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: "5px",
-                      cursor: "pointer",
-                      fontSize: "12px",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Xóa
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+      <div style={{ border: "1px solid #ddd", borderRadius:
