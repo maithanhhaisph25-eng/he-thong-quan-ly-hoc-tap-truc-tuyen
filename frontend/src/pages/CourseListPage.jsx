@@ -1,3 +1,5 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const API_BASE = "http://localhost:5000/api";
@@ -67,10 +69,20 @@ export default function CourseListPage({
   onEditCourse,
   onDeleteCourse,
 }) {
+  const navigate = useNavigate();
+  const safeCourses = Array.isArray(courses) ? courses : [];
+  const safeEnrolledIds = Array.isArray(enrolledIds) ? enrolledIds : [];
 
   const currentUser = getCurrentUser();
   const role = (currentUser?.role || "").toLowerCase();
   const isStaff = role === "instructor" || role === "admin";
+
+  const handleViewCourse = (course) => {
+    if (typeof onSelectCourse === "function") {
+      onSelectCourse(course);
+    }
+    navigate(`/courses/${course.id}`, { state: { course } });
+  };
 
   const handleDeleteClick = async (course) => {
     const ok = window.confirm(
@@ -90,8 +102,9 @@ export default function CourseListPage({
       onDeleteCourse(course.id);
     }
   };
+
   return (
-<div style={{ padding: "20px", fontFamily: "sans-serif" }}>
+    <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
       <h2>Danh sách khóa học</h2>
 
       {safeCourses.length === 0 ? (
@@ -112,7 +125,14 @@ export default function CourseListPage({
                   background: "#fff",
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "12px",
+                  }}
+                >
                   <h3 style={{ margin: 0 }}>{course.title}</h3>
                   {isEnrolled && (
                     <span
@@ -131,6 +151,10 @@ export default function CourseListPage({
                   )}
                 </div>
 
+                <p style={{ margin: "8px 0 0", fontSize: "13px", color: "#555" }}>
+                  Tiến độ: {progress.completed}/{progress.total} bài ({progress.percent}%)
+                </p>
+
                 <div
                   style={{
                     display: "flex",
@@ -147,7 +171,7 @@ export default function CourseListPage({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onSelectCourse && onSelectCourse(course)}
+                    onClick={() => handleViewCourse(course)}
                   >
                     Xem chi tiết &amp; Bài học
                   </button>
