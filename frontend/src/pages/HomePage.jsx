@@ -379,7 +379,10 @@ export default function HomePage() {
               <CourseCard
                 key={course.id}
                 course={course}
-                onSelectCourse={(item) => setSelectedCourse(item)}
+                onSelectCourse={(item) => {
+                  setSelectedCourse(item);
+                  navigate(`/courses/${item.id}`, { state: { course: item } });
+                }}
               />
             ))}
           </div>
