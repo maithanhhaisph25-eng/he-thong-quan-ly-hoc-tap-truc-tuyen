@@ -3,6 +3,7 @@
 ## 1. Môi trường & phạm vi kiểm thử
 - **Nhánh:** `feat/quiz-auto-grading-htqlhttp-16`
 - **Máy chạy hiện tại:** `DESKTOP-0UDK67P` (Windows Application Control chặn nạp DLL của `pyodbc` khi import trực tiếp `app.py` / `quiz_grading.py`).
+- **CSDL SQL Server (`mini_lms_db`):** Đã tạo schema qua `database/schema_sqlserver.sql` (đã xử lý `ON DELETE NO ACTION` tránh lỗi đa đường cascade), nạp dữ liệu mẫu qua `database/seed_sqlserver.sql` (đủ 7 bảng, 5 câu hỏi quiz, 2 bản ghi nộp bài mẫu) và kiểm chứng truy vấn thành công.
 - **Đã kiểm tra:** Logic thuần `cham_diem_quiz` qua trích xuất hàm bằng `ast` cho `TC01`–`TC05`.
 - **Chờ chạy tích hợp DB thật:** `TC06`, `TC07` và luồng lưu `quiz_submissions` qua `POST /api/quiz/submit` trên môi trường không bị chặn `pyodbc` và có CSDL chạy thật.
 
