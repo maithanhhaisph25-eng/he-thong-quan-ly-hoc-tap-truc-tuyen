@@ -50,7 +50,7 @@ CREATE TABLE dbo.enrollments (
     enrolled_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     CONSTRAINT UQ_user_course UNIQUE (user_id, course_id),
     CONSTRAINT FK_enrollments_users FOREIGN KEY (user_id) REFERENCES dbo.users(id) ON DELETE CASCADE,
-    CONSTRAINT FK_enrollments_courses FOREIGN KEY (course_id) REFERENCES dbo.courses(id) ON DELETE CASCADE
+    CONSTRAINT FK_enrollments_courses FOREIGN KEY (course_id) REFERENCES dbo.courses(id) ON DELETE NO ACTION
 );
 
 CREATE TABLE dbo.quizzes (
@@ -78,7 +78,7 @@ CREATE TABLE dbo.quiz_submissions (
     student_id INT NOT NULL,
     score DECIMAL(5,2) NOT NULL DEFAULT 0,
     submitted_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    CONSTRAINT FK_quiz_submissions_quizzes FOREIGN KEY (quiz_id) REFERENCES dbo.quizzes(id) ON DELETE CASCADE,
+    CONSTRAINT FK_quiz_submissions_quizzes FOREIGN KEY (quiz_id) REFERENCES dbo.quizzes(id) ON DELETE NO ACTION,
     CONSTRAINT FK_quiz_submissions_users FOREIGN KEY (student_id) REFERENCES dbo.users(id) ON DELETE CASCADE
 );
 GO
