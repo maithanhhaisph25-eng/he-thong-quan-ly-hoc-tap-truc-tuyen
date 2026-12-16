@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "Nhập môn Công nghệ Phần mềm",
+    "instructor": "ThS. Nguyễn Văn An",
+    "category": "Công nghệ phần mềm",
+    "duration": "6 tuần",
+    "lessonsCount": 12,
+    "description": "Nắm vững quy trình phát triển phần mềm, Agile/Scrum, phân tích yêu cầu và quản lý dự án nhóm."
+  },
+  {
+    "id": 2,
+    "title": "Kiểm thử & Đảm bảo Chất lượng Phần mềm",
+    "instructor": "ThS. Phạm Thu Hà",
+    "category": "Công nghệ phần mềm",
+    "duration": "4 tuần",
+    "lessonsCount": 8,
+    "description": "Thực hành viết test case, kiểm thử chức năng, kiểm thử API và lập kế hoạch đảm bảo chất lượng."
+  }
+]

@@ -1,15 +1,43 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useMemo } from "react";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
 const API_BASE = "http://localhost:5000/api";
+const STORAGE_COURSES_KEY = "mini_lms_courses_v1";
+
+const DEFAULT_LESSONS = [
+  {
+    id: 101,
+    title: "Bài 1: Tổng quan về Công nghệ phần mềm",
+    duration: "15 phút",
+    videoUrl: "",
+    content: "Khái niệm cơ bản về vòng đời phát triển phần mềm (SDLC).",
+  },
+  {
+    id: 102,
+    title: "Bài 2: Quy trình Agile & Khung làm việc Scrum",
+    duration: "25 phút",
+    videoUrl: "",
+    content: "Vai trò Product Owner, Scrum Master, Developers và các nghi lễ Scrum.",
+  },
+  {
+    id: 103,
+    title: "Bài 3: Quản lý mã nguồn nhóm với Git & GitHub",
+    duration: "30 phút",
+    videoUrl: "",
+    content: "Quy trình branch, commit, push và tạo Pull Request review code.",
+  },
+];
 
 function getCurrentUser() {
   try {
-    const rawUser = localStorage.getItem("user");
+    const rawUser =
+      localStorage.getItem("user") ||
+      localStorage.getItem("currentUser") ||
+      localStorage.getItem("auth_user");
     if (rawUser) return JSON.parse(rawUser);
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token") || localStorage.getItem("access_token");
     if (token && token.split(".").length === 3) {
       const payload = JSON.parse(atob(token.split(".")[1]));
       return { email: payload.email, role: payload.role };
@@ -25,10 +53,60 @@ function getAuthHeaders() {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+function findCourseInStorage(courseId) {
+  try {
+    const raw = localStorage.getItem(STORAGE_COURSES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const matched = parsed.find((item) => String(item.id) === String(courseId));
+        if (matched) return matched;
+      }
+    }
+  } catch {
+    // Bỏ qua lỗi đọc localStorage
+  }
+  return null;
+}
+
+function buildCourseData(rawCourse, courseId) {
+  const base = rawCourse || {
+    id: courseId || 1,
+    title: "Nhập môn Công nghệ Phần mềm & Agile Scrum",
+    instructor: "ThS. Nguyễn Văn A",
+    description:
+      "Khóa học trang bị kiến thức nền tảng về quy trình phát triển phần mềm, quản lý dự án với Jira và Git/GitHub.",
+    lessons: DEFAULT_LESSONS,
+  };
+
+  const lessons =
+    Array.isArray(base.lessons) && base.lessons.length > 0
+      ? base.lessons
+      : DEFAULT_LESSONS;
+
+  return {
+    ...base,
+    id: base.id ?? courseId ?? 1,
+    title: base.title || "Khóa học trực tuyến",
+    instructor: base.instructor || "Giảng viên",
+    description:
+      base.description ||
+      "Khóa học trang bị kiến thức nền tảng về quy trình phát triển phần mềm, quản lý dự án với Jira và Git/GitHub.",
+    lessons,
+  };
+}
+
 export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [course, setCourse] = useState(null);
+  const location = useLocation();
+  const stateCourse = location.state?.course || null;
+
+  const initialCourse = useMemo(() => {
+    return buildCourseData(stateCourse || findCourseInStorage(id), id);
+  }, [id, stateCourse]);
+
+  const [course, setCourse] = useState(initialCourse);
   const [enrolled, setEnrolled] = useState(false);
 
   // State CRUD bài học (HTQLHTTP-12)
@@ -44,66 +122,24 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
   // State sửa thông tin khóa học (HTQLHTTP-11)
   const [isEditingCourse, setIsEditingCourse] = useState(false);
   const [courseForm, setCourseForm] = useState({
-    title: "",
-    instructor: "",
-    description: "",
+    title: initialCourse.title,
+    instructor: initialCourse.instructor,
+    description: initialCourse.description,
   });
 
   const currentUser = getCurrentUser();
   const role = (currentUser?.role || "").toLowerCase();
   const isStaff = role === "instructor" || role === "admin";
 
-  const mockCourse = {
-    id: id || 1,
-    title: "Nhập môn Công nghệ Phần mềm & Agile Scrum",
-    instructor: "ThS. Nguyễn Văn A",
-    description:
-      "Khóa học trang bị kiến thức nền tảng về quy trình phát triển phần mềm, quản lý dự án với Jira và Git/GitHub.",
-    lessons: [
-      {
-        id: 101,
-        title: "Bài 1: Tổng quan về Công nghệ phần mềm",
-        duration: "15 phút",
-        videoUrl: "",
-        content: "Khái niệm cơ bản về vòng đời phát triển phần mềm (SDLC).",
-      },
-      {
-        id: 102,
-        title: "Bài 2: Quy trình Agile & Khung làm việc Scrum",
-        duration: "25 phút",
-        videoUrl: "",
-        content: "Vai trò Product Owner, Scrum Master, Developers và các nghi lễ Scrum.",
-      },
-      {
-        id: 103,
-        title: "Bài 3: Quản lý mã nguồn nhóm với Git & GitHub",
-        duration: "30 phút",
-        videoUrl: "",
-        content: "Quy trình branch, commit, push và tạo Pull Request review code.",
-      },
-    ],
-  };
-
   useEffect(() => {
-    axios
-      .get(`${API_BASE}/courses/${id}`)
-      .then((res) => {
-        setCourse(res.data);
-        setCourseForm({
-          title: res.data.title || "",
-          instructor: res.data.instructor || "",
-          description: res.data.description || "",
-        });
-      })
-      .catch(() => {
-        setCourse(mockCourse);
-        setCourseForm({
-          title: mockCourse.title,
-          instructor: mockCourse.instructor,
-          description: mockCourse.description,
-        });
-      });
-  }, [id]);
+    const resolvedCourse = buildCourseData(stateCourse || findCourseInStorage(id), id);
+    setCourse(resolvedCourse);
+    setCourseForm({
+      title: resolvedCourse.title,
+      instructor: resolvedCourse.instructor,
+      description: resolvedCourse.description,
+    });
+  }, [id, stateCourse]);
 
   const handleEnroll = () => {
     if (!currentUser) {
@@ -269,7 +305,9 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
     navigate("/courses");
   };
 
-  if (!course) return <div style={{ padding: "20px" }}>Đang tải thông tin khóa học...</div>;
+  if (!course) {
+    return <div style={{ padding: "20px" }}>Đang tải thông tin khóa học...</div>;
+  }
 
   return (
     <div style={{ maxWidth: "900px", margin: "30px auto", padding: "0 20px", fontFamily: "sans-serif" }}>
@@ -302,6 +340,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
             {course.lessons?.length > 0 && (
               <button
+                type="button"
                 onClick={() => handleOpenLesson(course.lessons[0].id)}
                 style={{
                   padding: "10px 18px",
@@ -317,6 +356,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
               </button>
             )}
             <button
+              type="button"
               onClick={() => {
                 if (showLessonForm) {
                   setShowLessonForm(false);
@@ -339,6 +379,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
               {showLessonForm ? "Đóng form bài học" : "+ Thêm / Quản lý bài học"}
             </button>
             <button
+              type="button"
               onClick={() => setIsEditingCourse((prev) => !prev)}
               style={{
                 padding: "10px 16px",
@@ -353,6 +394,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
               {isEditingCourse ? "Đóng sửa khóa học" : "Sửa khóa học"}
             </button>
             <button
+              type="button"
               onClick={handleDeleteCourse}
               style={{
                 padding: "10px 16px",
@@ -369,6 +411,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
           </div>
         ) : !enrolled ? (
           <button
+            type="button"
             onClick={handleEnroll}
             style={{
               padding: "10px 20px",
@@ -384,6 +427,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
           </button>
         ) : (
           <button
+            type="button"
             onClick={() => handleOpenLesson(course.lessons[0]?.id)}
             style={{
               padding: "10px 20px",
@@ -549,75 +593,4 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
       )}
 
       <h3>Nội dung khóa học ({course.lessons?.length || 0} bài học)</h3>
-      <div style={{ border: "1px solid #ddd", borderRadius: "8px", overflow: "hidden" }}>
-        {course.lessons?.map((lesson, index) => (
-          <div
-            key={lesson.id}
-            onClick={() => handleOpenLesson(lesson.id)}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: "12px",
-              padding: "14px 18px",
-              borderBottom: index < course.lessons.length - 1 ? "1px solid #eee" : "none",
-              cursor: "pointer",
-              background: "#fff",
-            }}
-          >
-            <div>
-              <div>📘 {lesson.title}</div>
-              {lesson.videoUrl && (
-                <div style={{ fontSize: "12px", color: "#0052cc", marginTop: "3px" }}>
-                  🎬 {lesson.videoUrl}
-                </div>
-              )}
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ color: "#777", fontSize: "14px", whiteSpace: "nowrap" }}>
-                {lesson.duration}
-              </span>
-              {isStaff && (
-                <>
-                  <button
-                    type="button"
-                    onClick={(e) => handleEditLessonClick(e, lesson)}
-                    style={{
-                      padding: "5px 10px",
-                      background: "#ffab00",
-                      color: "#172b4d",
-                      border: "none",
-                      borderRadius: "5px",
-                      cursor: "pointer",
-                      fontSize: "12px",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Sửa
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => handleDeleteLessonClick(e, lesson.id)}
-                    style={{
-                      padding: "5px 10px",
-                      background: "#de350b",
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: "5px",
-                      cursor: "pointer",
-                      fontSize: "12px",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Xóa
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+      <div style={{ border: "1px solid #ddd", borderRadius:

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import CourseListPage from "./pages/CourseListPage";
 import CourseDetailPage from "./pages/CourseDetailPage";
@@ -7,9 +7,10 @@ import CreateCoursePage from "./pages/CreateCoursePage";
 import LessonLearnPage from "./pages/LessonLearnPage";
 import { mockCourses } from "./data/mockCourses";
 
-export default function App() {
+function AppContent() {
   const [courses, setCourses] = useState(mockCourses);
   const [enrolledIds, setEnrolledIds] = useState([]);
+  const navigate = useNavigate();
 
   const handleToggleEnroll = (courseId) => {
     setEnrolledIds((prev) =>
@@ -21,32 +22,39 @@ export default function App() {
 
   const handleCreateCourse = (newCourse) => {
     setCourses((prev) => [newCourse, ...prev]);
+    navigate("/courses");
   };
 
   return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route
+        path="/courses"
+        element={
+          <CourseListPage
+            courses={courses}
+            enrolledIds={enrolledIds}
+            onToggleEnroll={handleToggleEnroll}
+          />
+        }
+      />
+      <Route
+        path="/courses/create"
+        element={<CreateCoursePage onCreateCourse={handleCreateCourse} />}
+      />
+      <Route path="/courses/:id" element={<CourseDetailPage />} />
+      <Route
+        path="/courses/:id/learn/:lessonId"
+        element={<LessonLearnPage />}
+      />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route
-          path="/courses"
-          element={
-            <CourseListPage
-              courses={courses}
-              enrolledIds={enrolledIds}
-              onToggleEnroll={handleToggleEnroll}
-            />
-          }
-        />
-        <Route
-          path="/courses/create"
-          element={<CreateCoursePage onCreateCourse={handleCreateCourse} />}
-        />
-        <Route path="/courses/:id" element={<CourseDetailPage />} />
-        <Route
-          path="/courses/:id/learn/:lessonId"
-          element={<LessonLearnPage />}
-        />
-      </Routes>
+      <AppContent />
     </BrowserRouter>
   );
 }

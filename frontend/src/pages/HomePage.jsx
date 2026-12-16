@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { mockCourses } from "../data/mockCourses";
 import CourseCard from "../components/CourseCard";
 
+const STORAGE_COURSES_KEY = "mini_lms_courses_v1";
+const API_BASE_URL = "http://localhost:5000";
+
 const ROLE_LABELS = {
   student: "Sinh viên",
   instructor: "Giảng viên",
@@ -21,12 +24,71 @@ function readStoredUser() {
   }
 }
 
+function readStoredCourses() {
+  try {
+    const raw = localStorage.getItem(STORAGE_COURSES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // Bỏ qua lỗi đọc localStorage
+  }
+  return mockCourses;
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
+  const [courses, setCourses] = useState(() => readStoredCourses());
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Tất cả");
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [currentUser, setCurrentUser] = useState(() => readStoredUser());
+
+  const [showQuickCreate, setShowQuickCreate] = useState(false);
+  const [newCourse, setNewCourse] = useState({
+    title: "",
+    instructor: "",
+    category: "Công nghệ phần mềm",
+    duration: "6 tuần",
+    lessonsCount: 10,
+    description: ""
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_COURSES_KEY, JSON.stringify(courses));
+    } catch {
+      // Bỏ qua lỗi ghi localStorage
+    }
+  }, [courses]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE_URL}/api/courses`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const list = Array.isArray(data) ? data : data.courses;
+        if (Array.isArray(list) && list.length > 0) {
+          setCourses((prev) => {
+            const byId = new Map(prev.map((item) => [String(item.id), item]));
+            list.forEach((item) => {
+              if (item && item.id !== undefined) {
+                byId.set(String(item.id), { ...byId.get(String(item.id)), ...item });
+              }
+            });
+            return Array.from(byId.values());
+          });
+        }
+      })
+      .catch(() => {
+        // Dùng dữ liệu localStorage / mockCourses nếu API chưa sẵn sàng
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const syncUser = () => setCurrentUser(readStoredUser());
@@ -56,24 +118,74 @@ export default function HomePage() {
     navigate("/");
   };
 
+  const handleQuickCreateSubmit = async (e) => {
+    e.preventDefault();
+    if (!newCourse.title.trim() || !newCourse.instructor.trim()) {
+      alert("Vui lòng nhập đầy đủ tên khóa học và giảng viên!");
+      return;
+    }
+
+    const payload = {
+      id: Date.now(),
+      title: newCourse.title.trim(),
+      instructor: newCourse.instructor.trim(),
+      category: newCourse.category.trim() || "Công nghệ phần mềm",
+      duration: newCourse.duration.trim() || "6 tuần",
+      lessonsCount: Number(newCourse.lessonsCount) || 8,
+      description:
+        newCourse.description.trim() ||
+        "Khóa học mới được tạo và lưu trữ trên hệ thống."
+    };
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/courses`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const saved = await res.json();
+        const created = saved?.course || saved;
+        if (created && created.id !== undefined) {
+          payload.id = created.id;
+        }
+      }
+    } catch {
+      // Vẫn lưu vào state + localStorage để không mất dữ liệu
+    }
+
+    setCourses((prev) => [payload, ...prev]);
+    setSelectedCategory("Tất cả");
+    setNewCourse({
+      title: "",
+      instructor: "",
+      category: "Công nghệ phần mềm",
+      duration: "6 tuần",
+      lessonsCount: 10,
+      description: ""
+    });
+    setShowQuickCreate(false);
+    alert("Đã tạo và lưu khóa học!");
+  };
+
   const categories = useMemo(() => {
-    const unique = new Set(mockCourses.map((c) => c.category));
+    const unique = new Set(courses.map((c) => c.category).filter(Boolean));
     return ["Tất cả", ...Array.from(unique)];
-  }, []);
+  }, [courses]);
 
   const filteredCourses = useMemo(() => {
-    return mockCourses.filter((course) => {
+    return courses.filter((course) => {
       const matchCategory =
         selectedCategory === "Tất cả" || course.category === selectedCategory;
       const keyword = searchTerm.trim().toLowerCase();
       const matchSearch =
         !keyword ||
-        course.title.toLowerCase().includes(keyword) ||
-        course.instructor.toLowerCase().includes(keyword) ||
-        course.description.toLowerCase().includes(keyword);
+        (course.title || "").toLowerCase().includes(keyword) ||
+        (course.instructor || "").toLowerCase().includes(keyword) ||
+        (course.description || "").toLowerCase().includes(keyword);
       return matchCategory && matchSearch;
     });
-  }, [searchTerm, selectedCategory]);
+  }, [courses, searchTerm, selectedCategory]);
 
   return (
     <div style={styles.page}>
@@ -84,26 +196,29 @@ export default function HomePage() {
             Danh sách khóa học
           </Link>
           {canCreateCourse && (
-            <Link to="/courses/create" style={styles.createBtn}>
-              + Tạo khóa học
-            </Link>
+            <>
+              <button
+                type="button"
+                onClick={() => setShowQuickCreate((prev) => !prev)}
+                style={styles.createBtn}
+              >
+                {showQuickCreate ? "Đóng form tạo" : "+ Tạo khóa học nhanh"}
+              </button>
+              <Link to="/courses/create" style={styles.navLink}>
+                Trang tạo đầy đủ
+              </Link>
+            </>
           )}
         </nav>
 
         <div style={styles.headerActions}>
           {currentUser ? (
             <>
-              <span style={styles.roleBadge}>
-                {ROLE_LABELS[role] || role}
-              </span>
+              <span style={styles.roleBadge}>{ROLE_LABELS[role] || role}</span>
               <span style={styles.welcomeText}>
                 {currentUser.name || currentUser.email || "Tài khoản"}
               </span>
-              <button
-                type="button"
-                onClick={handleLogout}
-                style={styles.logoutBtn}
-              >
+              <button type="button" onClick={handleLogout} style={styles.logoutBtn}>
                 Đăng xuất
               </button>
             </>
@@ -171,11 +286,72 @@ export default function HomePage() {
       </section>
 
       <main style={styles.main}>
+        {canCreateCourse && showQuickCreate && (
+          <form onSubmit={handleQuickCreateSubmit} style={styles.quickForm}>
+            <h3 style={styles.quickFormTitle}>Tạo khóa học mới</h3>
+            <div style={styles.formGrid}>
+              <input
+                type="text"
+                placeholder="Tên khóa học (VD: Công nghệ phần mềm)"
+                value={newCourse.title}
+                onChange={(e) => setNewCourse((p) => ({ ...p, title: e.target.value }))}
+                style={styles.formInput}
+              />
+              <input
+                type="text"
+                placeholder="Giảng viên (VD: Trần Văn Long)"
+                value={newCourse.instructor}
+                onChange={(e) =>
+                  setNewCourse((p) => ({ ...p, instructor: e.target.value }))
+                }
+                style={styles.formInput}
+              />
+              <input
+                type="text"
+                placeholder="Danh mục"
+                value={newCourse.category}
+                onChange={(e) =>
+                  setNewCourse((p) => ({ ...p, category: e.target.value }))
+                }
+                style={styles.formInput}
+              />
+              <input
+                type="text"
+                placeholder="Thời lượng (VD: 6 tuần)"
+                value={newCourse.duration}
+                onChange={(e) =>
+                  setNewCourse((p) => ({ ...p, duration: e.target.value }))
+                }
+                style={styles.formInput}
+              />
+            </div>
+            <textarea
+              rows={2}
+              placeholder="Mô tả ngắn khóa học..."
+              value={newCourse.description}
+              onChange={(e) =>
+                setNewCourse((p) => ({ ...p, description: e.target.value }))
+              }
+              style={{ ...styles.formInput, width: "100%", boxSizing: "border-box", marginTop: "10px" }}
+            />
+            <div style={{ marginTop: "12px", display: "flex", gap: "10px" }}>
+              <button type="submit" style={styles.createBtn}>
+                Lưu khóa học
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowQuickCreate(false)}
+                style={styles.logoutBtn}
+              >
+                Hủy
+              </button>
+            </div>
+          </form>
+        )}
+
         <div style={styles.sectionHeader}>
           <h2 style={styles.sectionTitle}>Danh sách khóa học</h2>
-          <span style={styles.countText}>
-            Hiển thị {filteredCourses.length} khóa học
-          </span>
+          <span style={styles.countText}>Hiển thị {filteredCourses.length} khóa học</span>
         </div>
 
         {selectedCourse && (
@@ -203,7 +379,10 @@ export default function HomePage() {
               <CourseCard
                 key={course.id}
                 course={course}
-                onSelectCourse={(item) => setSelectedCourse(item)}
+                onSelectCourse={(item) => {
+                  setSelectedCourse(item);
+                  navigate(`/courses/${item.id}`, { state: { course: item } });
+                }}
               />
             ))}
           </div>
@@ -237,7 +416,8 @@ const styles = {
   navMenu: {
     display: "flex",
     alignItems: "center",
-    gap: "14px"
+    gap: "14px",
+    flexWrap: "wrap"
   },
   navLink: {
     textDecoration: "none",
@@ -246,13 +426,15 @@ const styles = {
     fontWeight: 500
   },
   createBtn: {
+    border: "none",
     textDecoration: "none",
     backgroundColor: "#1d4ed8",
     color: "#ffffff",
     padding: "7px 14px",
     borderRadius: "8px",
     fontSize: "14px",
-    fontWeight: 600
+    fontWeight: 600,
+    cursor: "pointer"
   },
   headerActions: {
     display: "flex",
@@ -281,7 +463,9 @@ const styles = {
     fontWeight: 600
   },
   logoutBtn: {
-    border: "1px solid #cbd5e1",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#cbd5e1",
     backgroundColor: "#ffffff",
     color: "#334155",
     padding: "6px 12px",
@@ -306,7 +490,9 @@ const styles = {
   demoRoleBtn: {
     padding: "4px 10px",
     borderRadius: "6px",
-    border: "1px solid #cbd5e1",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#cbd5e1",
     backgroundColor: "#ffffff",
     color: "#334155",
     fontSize: "12px",
@@ -348,7 +534,9 @@ const styles = {
     maxWidth: "480px",
     padding: "10px 14px",
     borderRadius: "8px",
-    border: "1px solid #cbd5e1",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#cbd5e1",
     fontSize: "14px",
     backgroundColor: "#ffffff"
   },
@@ -361,7 +549,9 @@ const styles = {
   catButton: {
     padding: "6px 14px",
     borderRadius: "999px",
-    border: "1px solid #cbd5e1",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#cbd5e1",
     backgroundColor: "#ffffff",
     color: "#334155",
     fontSize: "13px",
@@ -377,6 +567,34 @@ const styles = {
     maxWidth: "1120px",
     margin: "0 auto",
     padding: "28px"
+  },
+  quickForm: {
+    backgroundColor: "#ffffff",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#cbd5e1",
+    borderRadius: "10px",
+    padding: "18px",
+    marginBottom: "22px"
+  },
+  quickFormTitle: {
+    margin: "0 0 12px",
+    fontSize: "16px",
+    color: "#0f172a"
+  },
+  formGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+    gap: "10px"
+  },
+  formInput: {
+    padding: "9px 12px",
+    borderRadius: "8px",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#cbd5e1",
+    fontSize: "14px",
+    fontFamily: "inherit"
   },
   sectionHeader: {
     display: "flex",
@@ -395,7 +613,9 @@ const styles = {
   },
   noticeBox: {
     backgroundColor: "#ecfdf5",
-    border: "1px solid #a7f3d0",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#a7f3d0",
     color: "#065f46",
     padding: "12px 16px",
     borderRadius: "8px",
