@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
+import BackButton from "../components/BackButton";
 
 const API_BASE = "http://localhost:5000/api";
 const STORAGE_COURSES_KEY = "mini_lms_courses_v1";
@@ -311,6 +312,8 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
 
   return (
     <div style={{ maxWidth: "900px", margin: "30px auto", padding: "0 20px", fontFamily: "sans-serif" }}>
+      <BackButton to="/courses" label="← Quay lại danh sách khóa học" />
+
       <div style={{ background: "#f4f6f9", padding: "24px", borderRadius: "10px", marginBottom: "24px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
           <h1 style={{ margin: "0 0 10px 0" }}>{course.title}</h1>
@@ -593,4 +596,66 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
       )}
 
       <h3>Nội dung khóa học ({course.lessons?.length || 0} bài học)</h3>
-      <div style={{ border: "1px solid #ddd", borderRadius:
+      <div style={{ border: "1px solid #ddd", borderRadius: "8px", overflow: "hidden" }}>
+        {(course.lessons || []).map((lesson, index) => (
+          <div
+            key={lesson.id}
+            onClick={() => handleOpenLesson(lesson.id)}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "14px 18px",
+              borderBottom: index < (course.lessons?.length || 0) - 1 ? "1px solid #eee" : "none",
+              background: "#fff",
+              cursor: "pointer",
+            }}
+          >
+            <div>
+              <div style={{ fontWeight: "bold", marginBottom: "4px" }}>{lesson.title}</div>
+              <div style={{ fontSize: "13px", color: "#666" }}>
+                Thời lượng: {lesson.duration || "15 phút"}
+                {lesson.content ? ` • ${lesson.content}` : ""}
+              </div>
+            </div>
+
+            {isStaff && (
+              <div style={{ display: "flex", gap: "8px" }}>
+                <button
+                  type="button"
+                  onClick={(e) => handleEditLessonClick(e, lesson)}
+                  style={{
+                    padding: "6px 12px",
+                    background: "#ffab00",
+                    color: "#172b4d",
+                    border: "none",
+                    borderRadius: "6px",
+                    cursor: "pointer",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Sửa
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => handleDeleteLessonClick(e, lesson.id)}
+                  style={{
+                    padding: "6px 12px",
+                    background: "#de350b",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "6px",
+                    cursor: "pointer",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Xóa
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
