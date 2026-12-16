@@ -145,7 +145,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
   const handleEnroll = () => {
     if (!currentUser) {
       alert("Vui lòng đăng nhập tài khoản Sinh viên để đăng ký khóa học!");
-      navigate("/login");
+      navigate("/");
       return;
     }
     setEnrolled(true);
@@ -155,7 +155,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
   const handleOpenLesson = (lessonId) => {
     if (!currentUser) {
       alert("Vui lòng đăng nhập để xem nội dung bài học!");
-      navigate("/login");
+      navigate("/");
       return;
     }
     const targetLesson = course?.lessons?.find((l) => l.id === lessonId);
