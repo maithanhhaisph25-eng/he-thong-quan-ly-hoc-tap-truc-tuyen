@@ -1,5 +1,53 @@
 [
   {
+    "id": 1797403758630,
+    "title": "Toán rời rạc",
+    "instructor": "Demo Quản trị viên",
+    "category": "Toán",
+    "duration": "4 tuần",
+    "description": "Tìm hiểu mệnh đề logic, tập hợp, quan hệ, hàm số, tổ hợp, đồ thị và ứng dụng trong khoa học máy tính.",
+    "lessonsCount": 1,
+    "lessons": [
+      {
+        "id": 1797403758609,
+        "title": "Bài 1: Mệnh đề logic và phép toán logic",
+        "content": "Làm quen với mệnh đề, phủ định, hội, tuyển, kéo theo và bảng chân trị."
+      }
+    ]
+  },
+  {
+    "id": 1797403293567,
+    "title": "Cấu trúc dữ liệu và giải thuật",
+    "instructor": "Trần Văn Nhân",
+    "category": "Lập Trình",
+    "duration": "6 tuần",
+    "lessonsCount": 10,
+    "description": "Khóa học nền tảng về mảng, danh sách liên kết, cây, đồ thị và thuật toán sắp xếp/tìm kiếm.",
+    "lessons": [
+      {
+        "id": 101,
+        "title": "Bài 1: Tổng quan về Công nghệ phần mềm",
+        "duration": "15 phút",
+        "videoUrl": "",
+        "content": "Khái niệm cơ bản về vòng đời phát triển phần mềm (SDLC)."
+      },
+      {
+        "id": 102,
+        "title": "Bài 2: Quy trình Agile & Khung làm việc Scrum",
+        "duration": "25 phút",
+        "videoUrl": "",
+        "content": "Vai trò Product Owner, Scrum Master, Developers và các nghi lễ Scrum."
+      },
+      {
+        "id": 103,
+        "title": "Bài 3: Quản lý mã nguồn nhóm với Git & GitHub",
+        "duration": "30 phút",
+        "videoUrl": "",
+        "content": "Quy trình branch, commit, push và tạo Pull Request review code."
+      }
+    ]
+  },
+  {
     "id": 1,
     "title": "Nhập môn Công nghệ Phần mềm",
     "instructor": "ThS. Nguyễn Văn An",
