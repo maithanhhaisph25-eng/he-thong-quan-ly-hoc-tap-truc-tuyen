@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import BackButton from "../components/BackButton";
 
 const API_BASE = "http://localhost:5000/api";
 
@@ -84,6 +85,14 @@ export default function CourseListPage({
     navigate(`/courses/${course.id}`, { state: { course } });
   };
 
+  const handleEditClick = (course) => {
+    if (typeof onEditCourse === "function") {
+      onEditCourse(course);
+      return;
+    }
+    navigate(`/courses/${course.id}`, { state: { course, openEdit: true } });
+  };
+
   const handleDeleteClick = async (course) => {
     const ok = window.confirm(
       `Bạn có chắc muốn xóa khóa học "${course.title}" không?`
@@ -105,6 +114,8 @@ export default function CourseListPage({
 
   return (
     <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
+      <BackButton to="/" label="← Quay lại trang chủ" />
+
       <h2>Danh sách khóa học</h2>
 
       {safeCourses.length === 0 ? (
@@ -180,7 +191,7 @@ export default function CourseListPage({
                     <>
                       <button
                         type="button"
-                        onClick={() => onEditCourse && onEditCourse(course)}
+                        onClick={() => handleEditClick(course)}
                         style={{
                           background: "#ffab00",
                           color: "#172b4d",

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import BackButton from "../components/BackButton";
 
 const API_BASE = "http://localhost:5000/api";
 
@@ -135,6 +136,8 @@ export default function CreateCoursePage({
 
   return (
     <div style={{ padding: "20px", maxWidth: "640px", fontFamily: "sans-serif" }}>
+      <BackButton to="/" label="← Quay lại danh sách khóa học" />
+
       <h2>
         {isEditing
           ? "Chỉnh sửa khóa học (Giảng viên)"
