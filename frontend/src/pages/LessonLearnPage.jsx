@@ -133,9 +133,18 @@ export default function LessonLearnPage() {
   });
 
   const [showQuiz, setShowQuiz] = useState(false);
-  const [quizQuestions] = useState(DEFAULT_QUIZ_QUESTIONS);
+  const [showQuizManager, setShowQuizManager] = useState(false);
+  const [quizQuestions, setQuizQuestions] = useState(DEFAULT_QUIZ_QUESTIONS);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [submittedResult, setSubmittedResult] = useState(null);
+  const [newQuestion, setNewQuestion] = useState({
+    question: "",
+    optionA: "",
+    optionB: "",
+    optionC: "",
+    optionD: "",
+    correctOption: "optionA",
+  });
 
   useEffect(() => {
     setIsEditing(false);
@@ -172,6 +181,57 @@ export default function LessonLearnPage() {
     );
     setIsEditing(false);
     alert("Đã cập nhật bài giảng!");
+  };
+
+  const handleAddQuizQuestion = (e) => {
+    e.preventDefault();
+    const questionText = newQuestion.question.trim();
+    const options = [
+      newQuestion.optionA.trim(),
+      newQuestion.optionB.trim(),
+      newQuestion.optionC.trim(),
+      newQuestion.optionD.trim(),
+    ];
+
+    if (!questionText || options.some((opt) => !opt)) {
+      alert("Vui lòng nhập đầy đủ câu hỏi và cả 4 đáp án!");
+      return;
+    }
+
+    const correctMap = {
+      optionA: options[0],
+      optionB: options[1],
+      optionC: options[2],
+      optionD: options[3],
+    };
+
+    const newItem = {
+      id: `q-${Date.now()}`,
+      question: questionText,
+      options,
+      correctAnswer: correctMap[newQuestion.correctOption],
+    };
+
+    setQuizQuestions((prev) => [...prev, newItem]);
+    setSubmittedResult(null);
+    setNewQuestion({
+      question: "",
+      optionA: "",
+      optionB: "",
+      optionC: "",
+      optionD: "",
+      correctOption: "optionA",
+    });
+  };
+
+  const handleDeleteQuizQuestion = (questionId) => {
+    setQuizQuestions((prev) => prev.filter((q) => q.id !== questionId));
+    setSelectedAnswers((prev) => {
+      const updated = { ...prev };
+      delete updated[questionId];
+      return updated;
+    });
+    setSubmittedResult(null);
   };
 
   if (!currentUser) return null;
@@ -363,6 +423,7 @@ export default function LessonLearnPage() {
                 return;
               }
               setShowQuiz((prev) => !prev);
+              setShowQuizManager(false);
             }}
             style={{
               padding: "10px 18px",
@@ -373,17 +434,14 @@ export default function LessonLearnPage() {
               cursor: "pointer",
             }}
           >
-            Làm bài kiểm tra (Quiz)
+            {showQuiz ? "Đóng bài kiểm tra (Quiz)" : "Làm bài kiểm tra (Quiz)"}
           </button>
 
           {isStaff && (
             <button
               onClick={() => {
-                if (!role) {
-                  alert("Vui lòng đăng nhập để quản lý Quiz!");
-                  return;
-                }
-                alert("Chức năng tạo/quản lý Quiz sẽ kết nối ở Sprint 2!");
+                setShowQuizManager((prev) => !prev);
+                setShowQuiz(false);
               }}
               style={{
                 padding: "10px 18px",
@@ -394,7 +452,7 @@ export default function LessonLearnPage() {
                 cursor: "pointer",
               }}
             >
-              Quản lý Quiz
+              {showQuizManager ? "Đóng quản lý Quiz" : "Quản lý Quiz"}
             </button>
           )}
 
@@ -415,6 +473,146 @@ export default function LessonLearnPage() {
           )}
         </div>
 
+        {isStaff && showQuizManager && (
+          <div
+            style={{
+              marginTop: "16px",
+              padding: "18px",
+              border: "1px solid #bbdefb",
+              borderRadius: "8px",
+              background: "#f0f7ff",
+            }}
+          >
+            <h3 style={{ marginTop: 0, color: "#0d47a1" }}>
+              Quản lý câu hỏi Quiz ({quizQuestions.length} câu)
+            </h3>
+
+            <form onSubmit={handleAddQuizQuestion} style={{ marginBottom: "18px" }}>
+              <div style={{ marginBottom: "10px" }}>
+                <label style={{ display: "block", fontWeight: "bold", marginBottom: "4px" }}>
+                  Nội dung câu hỏi mới
+                </label>
+                <input
+                  type="text"
+                  value={newQuestion.question}
+                  onChange={(e) => setNewQuestion((prev) => ({ ...prev, question: e.target.value }))}
+                  placeholder="Nhập câu hỏi trắc nghiệm..."
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9", boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "10px" }}>
+                <input
+                  type="text"
+                  value={newQuestion.optionA}
+                  onChange={(e) => setNewQuestion((prev) => ({ ...prev, optionA: e.target.value }))}
+                  placeholder="Đáp án A"
+                  style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                />
+                <input
+                  type="text"
+                  value={newQuestion.optionB}
+                  onChange={(e) => setNewQuestion((prev) => ({ ...prev, optionB: e.target.value }))}
+                  placeholder="Đáp án B"
+                  style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                />
+                <input
+                  type="text"
+                  value={newQuestion.optionC}
+                  onChange={(e) => setNewQuestion((prev) => ({ ...prev, optionC: e.target.value }))}
+                  placeholder="Đáp án C"
+                  style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                />
+                <input
+                  type="text"
+                  value={newQuestion.optionD}
+                  onChange={(e) => setNewQuestion((prev) => ({ ...prev, optionD: e.target.value }))}
+                  placeholder="Đáp án D"
+                  style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+                <label style={{ fontWeight: "bold" }}>
+                  Đáp án đúng:{" "}
+                  <select
+                    value={newQuestion.correctOption}
+                    onChange={(e) => setNewQuestion((prev) => ({ ...prev, correctOption: e.target.value }))}
+                    style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                  >
+                    <option value="optionA">Đáp án A</option>
+                    <option value="optionB">Đáp án B</option>
+                    <option value="optionC">Đáp án C</option>
+                    <option value="optionD">Đáp án D</option>
+                  </select>
+                </label>
+
+                <button
+                  type="submit"
+                  style={{
+                    padding: "8px 16px",
+                    background: "#1976d2",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "6px",
+                    cursor: "pointer",
+                    fontWeight: "bold",
+                  }}
+                >
+                  + Thêm câu hỏi
+                </button>
+              </div>
+            </form>
+
+            <div>
+              {quizQuestions.length === 0 ? (
+                <p style={{ color: "#555", margin: 0 }}>Chưa có câu hỏi nào. Hãy thêm câu hỏi mới ở trên.</p>
+              ) : (
+                quizQuestions.map((q, index) => (
+                  <div
+                    key={q.id}
+                    style={{
+                      background: "#fff",
+                      border: "1px solid #d0e3f7",
+                      borderRadius: "6px",
+                      padding: "10px 14px",
+                      marginBottom: "8px",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "12px",
+                    }}
+                  >
+                    <div>
+                      <strong>
+                        Câu {index + 1}: {q.question}
+                      </strong>
+                      <div style={{ fontSize: "13px", color: "#2e7d32", marginTop: "4px" }}>
+                        Đáp án đúng: {q.correctAnswer}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteQuizQuestion(q.id)}
+                      style={{
+                        padding: "6px 12px",
+                        background: "#d32f2f",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: "6px",
+                        cursor: "pointer",
+                        flexShrink: 0,
+                      }}
+                    >
+                      Xóa
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
         {showQuiz && (
           <div
             style={{
@@ -427,83 +625,91 @@ export default function LessonLearnPage() {
           >
             <h3 style={{ marginTop: 0 }}>Bài kiểm tra trắc nghiệm</h3>
 
-            {quizQuestions.map((q, index) => (
-              <div key={q.id} style={{ marginBottom: "14px" }}>
-                <p style={{ fontWeight: "bold", marginBottom: "6px" }}>{q.question}</p>
-                {q.options.map((opt) => (
-                  <label
-                    key={opt}
-                    style={{ display: "block", marginBottom: "4px", cursor: "pointer" }}
-                  >
-                    <input
-                      type="radio"
-                      name={`question-${index}`}
-                      value={opt}
-                      disabled={Boolean(submittedResult)}
-                      checked={selectedAnswers[q.id] === opt}
-                      onChange={() =>
-                        setSelectedAnswers((prev) => ({ ...prev, [q.id]: opt }))
-                      }
-                    />{" "}
-                    {opt}
-                  </label>
-                ))}
-              </div>
-            ))}
-
-            {!submittedResult ? (
-              <button
-                onClick={() => {
-                  const unanswered = quizQuestions.filter((q) => !selectedAnswers[q.id]);
-                  if (unanswered.length > 0) {
-                    alert("Bạn hãy chọn đáp án cho tất cả câu hỏi trước khi nộp bài!");
-                    return;
-                  }
-
-                  let correctCount = 0;
-                  quizQuestions.forEach((q) => {
-                    if (selectedAnswers[q.id] === q.correctAnswer) {
-                      correctCount += 1;
-                    }
-                  });
-
-                  const score = Math.round((correctCount / quizQuestions.length) * 100) / 10;
-                  setSubmittedResult({
-                    correctCount,
-                    total: quizQuestions.length,
-                    score,
-                    answers: selectedAnswers,
-                  });
-                }}
-                style={{
-                  padding: "10px 20px",
-                  background: "#1565c0",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "6px",
-                  cursor: "pointer",
-                }}
-              >
-                Nộp bài
-              </button>
+            {quizQuestions.length === 0 ? (
+              <p style={{ color: "#555" }}>Hiện chưa có câu hỏi nào trong bài kiểm tra này.</p>
             ) : (
-              <div
-                style={{
-                  marginTop: "12px",
-                  padding: "12px",
-                  borderRadius: "6px",
-                  background: "#e8f5e9",
-                  border: "1px solid #81c784",
-                }}
-              >
-                <p style={{ margin: "0 0 6px 0", fontWeight: "bold" }}>
-                  Đã nộp bài thành công!
-                </p>
-                <p style={{ margin: 0 }}>
-                  Số câu đúng: {submittedResult.correctCount}/{submittedResult.total} — Điểm:{" "}
-                  <strong>{submittedResult.score}/10</strong>
-                </p>
-              </div>
+              <>
+                {quizQuestions.map((q, index) => (
+                  <div key={q.id} style={{ marginBottom: "14px" }}>
+                    <p style={{ fontWeight: "bold", marginBottom: "6px" }}>
+                      Câu {index + 1}: {q.question}
+                    </p>
+                    {q.options.map((opt) => (
+                      <label
+                        key={opt}
+                        style={{ display: "block", marginBottom: "4px", cursor: "pointer" }}
+                      >
+                        <input
+                          type="radio"
+                          name={`question-${index}`}
+                          value={opt}
+                          disabled={Boolean(submittedResult)}
+                          checked={selectedAnswers[q.id] === opt}
+                          onChange={() =>
+                            setSelectedAnswers((prev) => ({ ...prev, [q.id]: opt }))
+                          }
+                        />{" "}
+                        {opt}
+                      </label>
+                    ))}
+                  </div>
+                ))}
+
+                {!submittedResult ? (
+                  <button
+                    onClick={() => {
+                      const unanswered = quizQuestions.filter((q) => !selectedAnswers[q.id]);
+                      if (unanswered.length > 0) {
+                        alert("Bạn hãy chọn đáp án cho tất cả câu hỏi trước khi nộp bài!");
+                        return;
+                      }
+
+                      let correctCount = 0;
+                      quizQuestions.forEach((q) => {
+                        if (selectedAnswers[q.id] === q.correctAnswer) {
+                          correctCount += 1;
+                        }
+                      });
+
+                      const score = Math.round((correctCount / quizQuestions.length) * 100) / 10;
+                      setSubmittedResult({
+                        correctCount,
+                        total: quizQuestions.length,
+                        score,
+                        answers: selectedAnswers,
+                      });
+                    }}
+                    style={{
+                      padding: "10px 20px",
+                      background: "#1565c0",
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: "6px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Nộp bài
+                  </button>
+                ) : (
+                  <div
+                    style={{
+                      marginTop: "12px",
+                      padding: "12px",
+                      borderRadius: "6px",
+                      background: "#e8f5e9",
+                      border: "1px solid #81c784",
+                    }}
+                  >
+                    <p style={{ margin: "0 0 6px 0", fontWeight: "bold" }}>
+                      Đã nộp bài thành công!
+                    </p>
+                    <p style={{ margin: 0 }}>
+                      Số câu đúng: {submittedResult.correctCount}/{submittedResult.total} — Điểm:{" "}
+                      <strong>{submittedResult.score}/10</strong>
+                    </p>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
