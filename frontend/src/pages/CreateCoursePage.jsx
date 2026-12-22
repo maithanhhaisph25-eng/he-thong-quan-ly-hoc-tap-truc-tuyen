@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import "./CreateCoursePage.css";
 import BackButton from "../components/BackButton";
 
 const API_BASE = "http://localhost:5000/api";
@@ -135,109 +136,67 @@ export default function CreateCoursePage({
   };
 
   return (
-    <div style={{ padding: "20px", maxWidth: "640px", fontFamily: "sans-serif" }}>
+    <div className="cc">
       <BackButton to="/" label="← Quay lại danh sách khóa học" />
 
-      <h2>
-        {isEditing
-          ? "Chỉnh sửa khóa học (Giảng viên)"
-          : "Tạo khóa học mới (Giảng viên)"}
-      </h2>
+      <header className="cc-hero">
+        <h2>{isEditing ? "Chỉnh sửa khóa học" : "Tạo khóa học mới"}</h2>
+        <p>Chia sẻ kiến thức của bạn. Thẻ xem trước sẽ đổi theo nội dung bạn nhập.</p>
+      </header>
 
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-      >
-        <div>
-          <label>Tên khóa học *</label>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ví dụ: Lập trình React cơ bản"
-            style={{ width: "100%", padding: "8px", marginTop: "4px", boxSizing: "border-box" }}
-          />
-        </div>
+      <div className="cc-layout">
+        <form onSubmit={handleSubmit}>
+          <section className="cc-box" style={{ "--c": "#4f46e5" }}>
+            <h3>📘 Thông tin khóa học</h3>
+              <label>Tên khóa học *
+                <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ví dụ: Lập trình React cơ bản" />
+              </label>
+              <label>Giảng viên *
+                <input type="text" value={instructor} onChange={(e) => setInstructor(e.target.value)} placeholder="Ví dụ: ThS. Nguyễn Văn A" />
+              </label>
+            <div className="cc-row">
+              <label>Danh mục
+                <input type="text" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="" />
+              </label>
+              <label>Thời lượng
+                <input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="" />
+              </label>
+            </div>
+              <label>Mô tả khóa học
+                <textarea rows="3" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Mô tả ngắn gọn nội dung khóa học..." />
+              </label>
+          </section>
 
-        <div>
-          <label>Giảng viên *</label>
-          <input
-            type="text"
-            value={instructor}
-            onChange={(e) => setInstructor(e.target.value)}
-            placeholder="Ví dụ: ThS. Nguyễn Văn A"
-            style={{ width: "100%", padding: "8px", marginTop: "4px", boxSizing: "border-box" }}
-          />
-        </div>
+          <section className="cc-box" style={{ "--c": "#db2777" }}>
+            <h3>🎯 Bài học đầu tiên</h3>
+              <label>Tiêu đề bài học
+                <input type="text" value={lessonTitle} onChange={(e) => setLessonTitle(e.target.value)} placeholder="Ví dụ: Bài 1: Cài đặt môi trường" />
+              </label>
+              <label>Nội dung bài học
+                <textarea rows="3" value={lessonContent} onChange={(e) => setLessonContent(e.target.value)} placeholder="Nhập nội dung bài học..." />
+              </label>
+          </section>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-          <div>
-            <label>Danh mục</label>
-            <input
-              type="text"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              style={{ width: "100%", padding: "8px", marginTop: "4px", boxSizing: "border-box" }}
-            />
+          <div className="cc-btns">
+            <button type="submit" className="cc-save" disabled={submitting}>
+              {submitting ? "Đang lưu..." : isEditing ? "Cập nhật khóa học" : "Lưu khóa học"}
+            </button>
+            <button type="button" className="cc-cancel" disabled={submitting} onClick={onCancel || (() => window.history.back())}>
+              Hủy
+            </button>
           </div>
+        </form>
 
-          <div>
-            <label>Thời lượng</label>
-            <input
-              type="text"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              style={{ width: "100%", padding: "8px", marginTop: "4px", boxSizing: "border-box" }}
-            />
+        <aside className="cc-preview">
+          <div className="cc-cover">{title || "Tên khóa học của bạn"}</div>
+          <div className="cc-body">
+            <span className="cc-tag">{category || "Chung"}</span>
+            <div>👩‍🏫 {instructor || "Giảng viên"}</div>
+            <div>⏱ {duration || "4 tuần"}</div>
+            <p>{description || "Mô tả khóa học sẽ hiện ở đây."}</p>
           </div>
-        </div>
-
-        <div>
-          <label>Mô tả khóa học</label>
-          <textarea
-            rows="3"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Mô tả ngắn gọn nội dung khóa học..."
-            style={{ width: "100%", padding: "8px", marginTop: "4px", boxSizing: "border-box" }}
-          />
-        </div>
-
-        <div>
-          <label>Tiêu đề bài học đầu tiên</label>
-          <input
-            type="text"
-            value={lessonTitle}
-            onChange={(e) => setLessonTitle(e.target.value)}
-            placeholder="Ví dụ: Bài 1: Cài đặt môi trường"
-            style={{ width: "100%", padding: "8px", marginTop: "4px", boxSizing: "border-box" }}
-          />
-        </div>
-
-        <div>
-          <label>Nội dung bài học đầu tiên</label>
-          <textarea
-            rows="3"
-            value={lessonContent}
-            onChange={(e) => setLessonContent(e.target.value)}
-            placeholder="Nhập nội dung bài học..."
-            style={{ width: "100%", padding: "8px", marginTop: "4px", boxSizing: "border-box" }}
-          />
-        </div>
-
-        <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
-          <button type="submit" disabled={submitting}>
-            {submitting
-              ? "Đang lưu..."
-              : isEditing
-              ? "Cập nhật khóa học"
-              : "Lưu khóa học"}
-          </button>
-          <button type="button" onClick={onCancel} disabled={submitting}>
-            Hủy
-          </button>
-        </div>
-      </form>
+        </aside>
+      </div>
     </div>
   );
 }
