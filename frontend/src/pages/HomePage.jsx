@@ -231,7 +231,7 @@ export default function HomePage() {
       </header>
 
       <div style={styles.demoRoleBar}>
-        <span style={styles.demoLabel}>Chuyển nhanh vai trò để kiểm thử UI:</span>
+        <span style={styles.demoLabel}>Thử vai trò:</span>
         {["student", "instructor", "admin"].map((r) => {
           const isCurrent = role === r;
           return (
@@ -396,12 +396,15 @@ const styles = {
   page: {
     minHeight: "100vh",
     backgroundColor: "#f8fafc",
-    fontFamily: "system-ui, -apple-system, sans-serif"
+    fontFamily: "'Be Vietnam Pro', system-ui, sans-serif"
   },
   header: {
+    zIndex: 10,
+    top: 0,
+    position: "sticky",
     backgroundColor: "#ffffff",
     borderBottom: "1px solid #e2e8f0",
-    padding: "14px 28px",
+    padding: "14px max(24px, calc((100% - 1064px) / 2))",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
@@ -409,7 +412,7 @@ const styles = {
     flexWrap: "wrap"
   },
   brand: {
-    fontSize: "20px",
+    fontSize: "22px",
     fontWeight: 700,
     color: "#1d4ed8"
   },
@@ -474,9 +477,15 @@ const styles = {
     cursor: "pointer"
   },
   demoRoleBar: {
-    backgroundColor: "#f1f5f9",
-    borderBottom: "1px solid #e2e8f0",
-    padding: "8px 28px",
+    boxShadow: "0 8px 24px rgba(15, 23, 42, 0.14)",
+    borderRadius: "12px",
+    border: "1px solid #e2e8f0",
+    zIndex: 20,
+    bottom: "16px",
+    right: "16px",
+    position: "fixed",
+    backgroundColor: "#ffffff",
+    padding: "8px 12px",
     display: "flex",
     alignItems: "center",
     gap: "8px",
@@ -507,33 +516,34 @@ const styles = {
   hero: {
     backgroundColor: "#eff6ff",
     borderBottom: "1px solid #dbeafe",
-    padding: "36px 28px",
-    textAlign: "center"
+    padding: "32px max(24px, calc((100% - 1064px) / 2))",
+    textAlign: "left"
   },
   heroTitle: {
     margin: "0 0 8px",
-    fontSize: "28px",
+    fontSize: "32px",
     color: "#0f172a"
   },
   heroSubtitle: {
-    margin: "0 auto 22px",
+    margin: "0 0 20px",
     maxWidth: "620px",
     fontSize: "15px",
     color: "#475569"
   },
   filterBar: {
     maxWidth: "820px",
-    margin: "0 auto",
+    margin: "0",
     display: "flex",
     flexDirection: "column",
     gap: "12px",
-    alignItems: "center"
+    alignItems: "flex-start"
   },
   searchInput: {
+    boxSizing: "border-box",
     width: "100%",
-    maxWidth: "480px",
-    padding: "10px 14px",
-    borderRadius: "8px",
+    maxWidth: "560px",
+    padding: "13px 16px",
+    borderRadius: "10px",
     borderWidth: "1px",
     borderStyle: "solid",
     borderColor: "#cbd5e1",
@@ -543,7 +553,7 @@ const styles = {
   categoryList: {
     display: "flex",
     flexWrap: "wrap",
-    justifyContent: "center",
+    justifyContent: "flex-start",
     gap: "8px"
   },
   catButton: {
@@ -639,7 +649,7 @@ const styles = {
   },
   grid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fill, minmax(min(300px, 100%), 1fr))",
     gap: "20px"
   }
 };
