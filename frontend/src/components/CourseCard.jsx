@@ -1,10 +1,17 @@
 import React from "react";
 
+const CATEGORY_COLORS = {
+  "Công nghệ phần mềm": "#1d4ed8",
+  "Cơ sở dữ liệu": "#0f766e",
+  "Lập trình Web": "#7c3aed"
+};
+
 export default function CourseCard({ course, onSelectCourse }) {
+  const accent = CATEGORY_COLORS[course.category] || "#475569";
   return (
-    <div style={styles.card}>
+    <div style={{ ...styles.card, borderTop: `5px solid ${accent}` }}>
       <div style={styles.badgeRow}>
-        <span style={styles.badge}>{course.category}</span>
+        <span style={{ ...styles.badge, color: accent, backgroundColor: `${accent}14` }}>{course.category}</span>
         <span style={styles.metaText}>{course.lessonsCount} bài học</span>
       </div>
 
@@ -16,7 +23,7 @@ export default function CourseCard({ course, onSelectCourse }) {
         <span style={styles.metaText}>Thời lượng: {course.duration}</span>
         <button
           type="button"
-          style={styles.button}
+          style={{ ...styles.button, backgroundColor: accent }}
           onClick={() => onSelectCourse && onSelectCourse(course)}
         >
           Xem khóa học
@@ -30,11 +37,11 @@ const styles = {
   card: {
     border: "1px solid #e2e8f0",
     borderRadius: "12px",
-    padding: "18px",
+    padding: "22px",
     backgroundColor: "#ffffff",
     display: "flex",
     flexDirection: "column",
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
     gap: "12px",
     boxShadow: "0 2px 8px rgba(15, 23, 42, 0.05)"
   },
@@ -74,6 +81,7 @@ const styles = {
     color: "#475569"
   },
   footer: {
+    marginTop: "auto",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
