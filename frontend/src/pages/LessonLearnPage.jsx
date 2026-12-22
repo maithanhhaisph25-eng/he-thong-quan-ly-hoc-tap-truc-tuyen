@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
+import "./LessonLearnPage.css";
 
 function getCurrentUser() {
   try {
@@ -238,53 +239,44 @@ export default function LessonLearnPage() {
 
   const embedUrl = getYoutubeEmbedUrl(currentLesson.videoUrl);
 
+  const lessonIndex = lessons.findIndex((l) => String(l.id) === String(currentLesson.id));
+  const doneCount = lessons.filter((l) => completedIds.includes(l.id)).length;
+  const goTo = (lesson) => navigate(`/courses/${id || 1}/learn/${lesson.id}`);
+  const roleLabel = { student: "Sinh viên", instructor: "Giảng viên", admin: "Quản trị viên" }[role] || "Khách";
+
   return (
-    <div style={{ display: "flex", minHeight: "85vh", fontFamily: "sans-serif" }}>
-      <div style={{ width: "300px", borderRight: "1px solid #ddd", background: "#fafafa", padding: "16px" }}>
-        <button
-          onClick={() => navigate(`/courses/${id || 1}`)}
-          style={{
-            marginBottom: "16px",
-            background: "none",
-            border: "none",
-            color: "#0052cc",
-            cursor: "pointer",
-            padding: 0,
-          }}
-        >
+    <div className="lp">
+      <aside className="lp-side">
+        <button className="lp-back" onClick={() => navigate(`/courses/${id || 1}`)}>
           ← Quay lại chi tiết khóa học
         </button>
-
-        <div style={{ marginBottom: "12px", fontSize: "12px", color: "#555" }}>
-          Vai trò hiện tại: <strong>{(role || "unknown").toUpperCase()}</strong>
+        <h4>Danh sách bài giảng</h4>
+        <div className="lp-role">Đã hoàn thành {doneCount}/{lessons.length} bài · {roleLabel}</div>
+        <div className="lp-bar">
+          <div style={{ width: `${lessons.length ? (doneCount / lessons.length) * 100 : 0}%` }} />
         </div>
-
-        <h4 style={{ margin: "0 0 12px 0" }}>Danh sách bài giảng</h4>
-        {lessons.map((lesson) => {
+        {lessons.map((lesson, i) => {
           const isActive = String(lesson.id) === String(currentLesson.id);
           const isDone = completedIds.includes(lesson.id);
           return (
-            <div
+            <button
               key={lesson.id}
-              onClick={() => navigate(`/courses/${id || 1}/learn/${lesson.id}`)}
-              style={{
-                padding: "10px 12px",
-                marginBottom: "8px",
-                borderRadius: "6px",
-                cursor: "pointer",
-                background: isActive ? "#e6f0ff" : "#fff",
-                border: isActive ? "1px solid #0052cc" : "1px solid #e0e0e0",
-                fontWeight: isActive ? "bold" : "normal",
-              }}
+              type="button"
+              className={`lp-item${isActive ? " on" : ""}${isDone ? " done" : ""}`}
+              onClick={() => goTo(lesson)}
             >
-              {isDone ? "✅ " : "📄 "} {lesson.title}
-            </div>
+              <span className="lp-num">{isDone ? "✓" : i + 1}</span>
+              <span>{lesson.title.replace(/^Bài\s*\d+\s*:\s*/, "")}</span>
+            </button>
           );
         })}
-      </div>
+      </aside>
 
-      <div style={{ flex: 1, padding: "30px 40px" }}>
-        <h2>{currentLesson.title}</h2>
+      <main className="lp-main">
+        <div className="lp-hero">
+          <h2>{currentLesson.title}</h2>
+          <span>Bài {lessonIndex + 1} trong {lessons.length} bài giảng</span>
+        </div>
 
         {currentLesson.videoUrl && (
           <div style={{ marginBottom: "20px" }}>
@@ -308,19 +300,7 @@ export default function LessonLearnPage() {
           </div>
         )}
 
-        <div
-          style={{
-            background: "#f9f9f9",
-            padding: "24px",
-            borderRadius: "8px",
-            lineHeight: "1.8",
-            minHeight: "180px",
-            marginBottom: "20px",
-            border: "1px solid #eee",
-          }}
-        >
-          {currentLesson.content}
-        </div>
+        <div className="lp-content">{currentLesson.content}</div>
 
         {isStaff && isEditing && (
           <form
@@ -342,7 +322,7 @@ export default function LessonLearnPage() {
                 type="text"
                 value={editForm.title}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, title: e.target.value }))}
-                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #ccc", boxSizing: "border-box" }}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "10px", border: "1px solid #ccc", boxSizing: "border-box" }}
               />
             </div>
             <div style={{ marginBottom: "10px" }}>
@@ -354,7 +334,7 @@ export default function LessonLearnPage() {
                 value={editForm.videoUrl}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, videoUrl: e.target.value }))}
                 placeholder="https://www.youtube.com/watch?v=..."
-                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #ccc", boxSizing: "border-box" }}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "10px", border: "1px solid #ccc", boxSizing: "border-box" }}
               />
             </div>
             <div style={{ marginBottom: "12px" }}>
@@ -365,7 +345,7 @@ export default function LessonLearnPage() {
                 rows={4}
                 value={editForm.content}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, content: e.target.value }))}
-                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #ccc", boxSizing: "border-box" }}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "10px", border: "1px solid #ccc", boxSizing: "border-box" }}
               />
             </div>
             <div style={{ display: "flex", gap: "10px" }}>
@@ -376,7 +356,7 @@ export default function LessonLearnPage() {
                   background: "#0052cc",
                   color: "#fff",
                   border: "none",
-                  borderRadius: "6px",
+                  borderRadius: "10px",
                   cursor: "pointer",
                   fontWeight: "bold",
                 }}
@@ -391,7 +371,7 @@ export default function LessonLearnPage() {
                   background: "#e2e8f0",
                   color: "#1e293b",
                   border: "none",
-                  borderRadius: "6px",
+                  borderRadius: "10px",
                   cursor: "pointer",
                 }}
               >
@@ -405,11 +385,12 @@ export default function LessonLearnPage() {
           <button
             onClick={markAsCompleted}
             style={{
-              padding: "10px 18px",
+              padding: "12px 20px",
+              fontWeight: 600,
               background: "#00875a",
               color: "#fff",
               border: "none",
-              borderRadius: "6px",
+              borderRadius: "10px",
               cursor: "pointer",
             }}
           >
@@ -426,11 +407,12 @@ export default function LessonLearnPage() {
               setShowQuizManager(false);
             }}
             style={{
-              padding: "10px 18px",
+              padding: "12px 20px",
+              fontWeight: 600,
               background: "#ff991f",
               color: "#fff",
               border: "none",
-              borderRadius: "6px",
+              borderRadius: "10px",
               cursor: "pointer",
             }}
           >
@@ -444,11 +426,12 @@ export default function LessonLearnPage() {
                 setShowQuiz(false);
               }}
               style={{
-                padding: "10px 18px",
+                padding: "12px 20px",
+              fontWeight: 600,
                 background: "#1976d2",
                 color: "#fff",
                 border: "none",
-                borderRadius: "6px",
+                borderRadius: "10px",
                 cursor: "pointer",
               }}
             >
@@ -460,11 +443,12 @@ export default function LessonLearnPage() {
             <button
               onClick={() => setIsEditing((prev) => !prev)}
               style={{
-                padding: "10px 18px",
+                padding: "12px 20px",
+              fontWeight: 600,
                 background: "#6554c0",
                 color: "#fff",
                 border: "none",
-                borderRadius: "6px",
+                borderRadius: "10px",
                 cursor: "pointer",
               }}
             >
@@ -497,7 +481,7 @@ export default function LessonLearnPage() {
                   value={newQuestion.question}
                   onChange={(e) => setNewQuestion((prev) => ({ ...prev, question: e.target.value }))}
                   placeholder="Nhập câu hỏi trắc nghiệm..."
-                  style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9", boxSizing: "border-box" }}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "10px", border: "1px solid #90caf9", boxSizing: "border-box" }}
                 />
               </div>
 
@@ -507,28 +491,28 @@ export default function LessonLearnPage() {
                   value={newQuestion.optionA}
                   onChange={(e) => setNewQuestion((prev) => ({ ...prev, optionA: e.target.value }))}
                   placeholder="Đáp án A"
-                  style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                  style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #90caf9" }}
                 />
                 <input
                   type="text"
                   value={newQuestion.optionB}
                   onChange={(e) => setNewQuestion((prev) => ({ ...prev, optionB: e.target.value }))}
                   placeholder="Đáp án B"
-                  style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                  style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #90caf9" }}
                 />
                 <input
                   type="text"
                   value={newQuestion.optionC}
                   onChange={(e) => setNewQuestion((prev) => ({ ...prev, optionC: e.target.value }))}
                   placeholder="Đáp án C"
-                  style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                  style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #90caf9" }}
                 />
                 <input
                   type="text"
                   value={newQuestion.optionD}
                   onChange={(e) => setNewQuestion((prev) => ({ ...prev, optionD: e.target.value }))}
                   placeholder="Đáp án D"
-                  style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                  style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #90caf9" }}
                 />
               </div>
 
@@ -538,7 +522,7 @@ export default function LessonLearnPage() {
                   <select
                     value={newQuestion.correctOption}
                     onChange={(e) => setNewQuestion((prev) => ({ ...prev, correctOption: e.target.value }))}
-                    style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #90caf9" }}
+                    style={{ padding: "6px 10px", borderRadius: "10px", border: "1px solid #90caf9" }}
                   >
                     <option value="optionA">Đáp án A</option>
                     <option value="optionB">Đáp án B</option>
@@ -554,7 +538,7 @@ export default function LessonLearnPage() {
                     background: "#1976d2",
                     color: "#fff",
                     border: "none",
-                    borderRadius: "6px",
+                    borderRadius: "10px",
                     cursor: "pointer",
                     fontWeight: "bold",
                   }}
@@ -574,7 +558,7 @@ export default function LessonLearnPage() {
                     style={{
                       background: "#fff",
                       border: "1px solid #d0e3f7",
-                      borderRadius: "6px",
+                      borderRadius: "10px",
                       padding: "10px 14px",
                       marginBottom: "8px",
                       display: "flex",
@@ -599,7 +583,7 @@ export default function LessonLearnPage() {
                         background: "#d32f2f",
                         color: "#fff",
                         border: "none",
-                        borderRadius: "6px",
+                        borderRadius: "10px",
                         cursor: "pointer",
                         flexShrink: 0,
                       }}
@@ -684,7 +668,7 @@ export default function LessonLearnPage() {
                       background: "#1565c0",
                       color: "#fff",
                       border: "none",
-                      borderRadius: "6px",
+                      borderRadius: "10px",
                       cursor: "pointer",
                     }}
                   >
@@ -695,7 +679,7 @@ export default function LessonLearnPage() {
                     style={{
                       marginTop: "12px",
                       padding: "12px",
-                      borderRadius: "6px",
+                      borderRadius: "10px",
                       background: "#e8f5e9",
                       border: "1px solid #81c784",
                     }}
@@ -713,7 +697,15 @@ export default function LessonLearnPage() {
             )}
           </div>
         )}
-      </div>
+        <div className="lp-nav">
+          <button type="button" disabled={lessonIndex <= 0} onClick={() => goTo(lessons[lessonIndex - 1])}>
+            ← Bài trước
+          </button>
+          <button type="button" disabled={lessonIndex >= lessons.length - 1} onClick={() => goTo(lessons[lessonIndex + 1])}>
+            Bài tiếp theo →
+          </button>
+        </div>
+      </main>
     </div>
   );
 }
