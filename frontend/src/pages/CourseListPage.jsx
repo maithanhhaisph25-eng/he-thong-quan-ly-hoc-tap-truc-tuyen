@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import BackButton from "../components/BackButton";
+import "./CourseListPage.css";
 
 const API_BASE = "http://localhost:5000/api";
 
@@ -112,112 +113,54 @@ export default function CourseListPage({
     }
   };
 
+  const colors = ["#1d4ed8", "#0f766e", "#7c3aed", "#c2410c"];
+
   return (
-    <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
+    <div className="cl">
       <BackButton to="/" label="← Quay lại trang chủ" />
 
-      <h2>Danh sách khóa học</h2>
+      <div className="cl-head">
+        <h2>Danh sách khóa học</h2>
+        <p>{safeCourses.length} khóa học</p>
+      </div>
 
       {safeCourses.length === 0 ? (
         <p>Hiện chưa có khóa học nào để hiển thị.</p>
       ) : (
-        <div style={{ display: "grid", gap: "16px", marginTop: "12px" }}>
-          {safeCourses.map((course) => {
+        <div className="cl-grid">
+          {safeCourses.map((course, index) => {
             const isEnrolled = safeEnrolledIds.includes(course.id);
             const progress = getCourseProgress(course);
 
             return (
-              <div
-                key={course.id}
-                style={{
-                  border: "1px solid #ccc",
-                  borderRadius: "8px",
-                  padding: "16px",
-                  background: "#fff",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: "12px",
-                  }}
-                >
-                  <h3 style={{ margin: 0 }}>{course.title}</h3>
-                  {isEnrolled && (
-                    <span
-                      style={{
-                        padding: "4px 10px",
-                        borderRadius: "12px",
-                        background: "#e3fcef",
-                        color: "#006644",
-                        fontSize: "12px",
-                        fontWeight: "bold",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      Đã đăng ký
-                    </span>
-                  )}
+              <div key={course.id} className="cl-card" style={{ "--c": colors[index % colors.length] }}>
+                <div className="cl-title">
+                  <h3>{course.title}</h3>
+                  {isEnrolled && <span className="cl-tag">Đã đăng ký</span>}
                 </div>
 
-                <p style={{ margin: "8px 0 0", fontSize: "13px", color: "#555" }}>
-                  Tiến độ: {progress.completed}/{progress.total} bài ({progress.percent}%)
-                </p>
+                <div className="cl-meta">
+                  <span>Tiến độ: {progress.completed}/{progress.total} bài</span>
+                  <strong>{progress.percent}%</strong>
+                </div>
+                <div className="cl-bar">
+                  <div style={{ width: `${progress.percent}%` }} />
+                </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "10px",
-                    marginTop: "12px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => onToggleEnroll && onToggleEnroll(course.id)}
-                  >
-                    {isEnrolled ? "Đã đăng ký (Hủy)" : "Đăng ký khóa học"}
+                <div className="cl-actions">
+                  <button type="button" className="main" onClick={() => handleViewCourse(course)}>
+                    Xem bài học
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => handleViewCourse(course)}
-                  >
-                    Xem chi tiết &amp; Bài học
+                  <button type="button" onClick={() => onToggleEnroll && onToggleEnroll(course.id)}>
+                    {isEnrolled ? "Hủy đăng ký" : "Đăng ký"}
                   </button>
-
                   {isStaff && (
                     <>
-                      <button
-                        type="button"
-                        onClick={() => handleEditClick(course)}
-                        style={{
-                          background: "#ffab00",
-                          color: "#172b4d",
-                          border: "none",
-                          borderRadius: "4px",
-                          padding: "4px 10px",
-                          cursor: "pointer",
-                          fontWeight: "bold",
-                        }}
-                      >
-                        Sửa khóa học
+                      <button type="button" className="edit" onClick={() => handleEditClick(course)}>
+                        Sửa
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteClick(course)}
-                        style={{
-                          background: "#de350b",
-                          color: "#fff",
-                          border: "none",
-                          borderRadius: "4px",
-                          padding: "4px 10px",
-                          cursor: "pointer",
-                          fontWeight: "bold",
-                        }}
-                      >
-                        Xóa khóa học
+                      <button type="button" className="del" onClick={() => handleDeleteClick(course)}>
+                        Xóa
                       </button>
                     </>
                   )}
