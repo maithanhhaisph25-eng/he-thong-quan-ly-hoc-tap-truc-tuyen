@@ -1,0 +1,19 @@
+.cl{min-height:100vh;box-sizing:border-box;padding:28px max(20px,calc((100% - 1100px)/2));background:#eef2fb;color:#0f172a;font-family:'Be Vietnam Pro',system-ui,sans-serif}
+.cl > a{color:#1d4ed8;text-decoration:none;font-weight:600}
+.cl-head{margin:16px 0 20px;padding:28px 32px;border-radius:18px;background:#14205a;color:#fff}
+.cl-head h2{margin:0 0 6px;font-size:30px}
+.cl-head p{margin:0;color:#bfd0ff}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:18px}
+.cl-card{display:flex;flex-direction:column;padding:22px;background:#fff;border:1px solid #dbe3f4;border-top:6px solid var(--c);border-radius:16px}
+.cl-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cl-title h3{margin:0;font-size:19px;line-height:1.4}
+.cl-tag{flex-shrink:0;padding:4px 10px;border-radius:20px;background:#dcfce7;color:#166534;font-size:12px;font-weight:600}
+.cl-meta{display:flex;justify-content:space-between;margin:auto 0 8px;padding-top:16px;font-size:13px;color:#475569}
+.cl-bar{height:8px;background:#e2e8f0;border-radius:9px;overflow:hidden}
+.cl-bar div{height:100%;background:var(--c)}
+.cl-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.cl-actions button{padding:10px 14px;border-radius:10px;border:1px solid var(--c);background:#fff;color:var(--c);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cl-actions button.main{background:var(--c);color:#fff}
+.cl-actions button.edit{border-color:#cbd5e1;color:#334155;margin-left:auto}
+.cl-actions button.del{border-color:#fecaca;color:#b91c1c}
+.cl-actions button:hover{filter:brightness(.93)}
