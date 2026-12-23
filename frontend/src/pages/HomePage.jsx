@@ -1,3 +1,4 @@
+import "./HomeEffects.css";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { mockCourses } from "../data/mockCourses";
@@ -232,7 +233,7 @@ export default function HomePage() {
       </header>
 
       <div style={styles.demoRoleBar}>
-        <span style={styles.demoLabel}>Thử vai trò:</span>
+        <span style={styles.demoLabel}>Chế độ thử nghiệm:</span>
         {["student", "instructor", "admin"].map((r) => {
           const isCurrent = role === r;
           return (
@@ -251,7 +252,7 @@ export default function HomePage() {
         })}
       </div>
 
-      <section style={styles.hero}>
+      <section className="hp-hero" style={styles.hero}>
         <style>{animationCss}</style>
         {["📚", "🎓", "💡", "✏️"].map((icon, i) => (
           <span key={icon} className={`hp-float hp-float-${i}`} aria-hidden="true">
@@ -291,6 +292,19 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <div style={styles.stats}>
+        {[
+          [courses.length, "khóa học"],
+          [categories.length - 1, "danh mục"],
+          [courses.reduce((sum, c) => sum + (Number(c.lessonsCount) || 0), 0), "bài học"]
+        ].map(([value, label]) => (
+          <div key={label} style={styles.statItem}>
+            <strong style={styles.statValue}>{value}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
 
       <main style={styles.main}>
         {canCreateCourse && showQuickCreate && (
@@ -395,11 +409,17 @@ export default function HomePage() {
           </div>
         )}
       </main>
+
+      <footer style={styles.siteFooter}>
+        <strong>Mini LMS</strong>
+        <span>Đồ án Hệ thống Quản lý Học tập Trực tuyến</span>
+      </footer>
     </div>
   );
 }
 
 const animationCss = `
+  div:has(> button + button + button):hover { opacity: 1 !important; }
   .hp-float { position: absolute; font-size: 44px; pointer-events: none; animation: hp-float 5s ease-in-out infinite; }
   .hp-float-0 { left: 9%; top: 18%; }
   .hp-float-1 { right: 10%; top: 14%; animation-delay: -1.2s; }
@@ -416,6 +436,28 @@ const animationCss = `
 `;
 
 const styles = {
+  stats: {
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: "48px",
+    padding: "22px 16px",
+    backgroundColor: "#ffffff",
+    borderBottom: "1px solid #e2e8f0",
+    color: "#64748b"
+  },
+  statItem: { display: "flex", flexDirection: "column", alignItems: "center" },
+  statValue: { fontSize: "28px", color: "#14205a" },
+  siteFooter: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "4px",
+    padding: "28px 16px 96px",
+    backgroundColor: "#14205a",
+    color: "#dbe4ff",
+    textAlign: "center"
+  },
   page: {
     minHeight: "100vh",
     backgroundColor: "#f8fafc",
@@ -500,6 +542,9 @@ const styles = {
     cursor: "pointer"
   },
   demoRoleBar: {
+    opacity: 0.6,
+    transform: "scale(0.85)",
+    transformOrigin: "bottom right",
     boxShadow: "0 8px 24px rgba(15, 23, 42, 0.14)",
     borderRadius: "12px",
     border: "1px solid #e2e8f0",

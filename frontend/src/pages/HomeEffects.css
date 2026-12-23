@@ -1,0 +1,49 @@
+/* Nền động cho phần đầu trang chủ */
+.hp-hero {
+  isolation: isolate;
+  background: linear-gradient(-45deg, #0b1140, #1d2f8f, #5b2a9d, #0f5f8c) !important;
+  background-size: 300% 300% !important;
+  animation: hp-sky 16s ease infinite;
+}
+.hp-hero::before,
+.hp-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Sao */
+.hp-hero::before {
+  top: 0;
+  bottom: 0;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 120px 90px, #dbe4ff, transparent),
+    radial-gradient(2.5px 2.5px at 200px 40px, #ffe9a8, transparent),
+    radial-gradient(1.5px 1.5px at 260px 150px, #fff, transparent);
+  background-size: 290px 190px;
+  animation: hp-twinkle 3s ease-in-out infinite alternate;
+}
+/* Sóng */
+.hp-hero::after {
+  bottom: -1px;
+  height: 60px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' width='600' height='60'%3E%3Cpath d='M0 30 Q150 0 300 30 T600 30 V60 H0Z' fill='%23e6e4ff' fill-opacity='.25'/%3E%3Cpath d='M0 42 Q150 62 300 42 T600 42 V60 H0Z' fill='%23e6e4ff'/%3E%3C/svg%3E") repeat-x;
+  animation: hp-wave 9s linear infinite;
+}
+@keyframes hp-sky {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes hp-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes hp-wave { to { background-position-x: 600px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hp-hero, .hp-hero::before, .hp-hero::after { animation: none; }
+}
+
+/* Nền trang */
+div:has(> .hp-hero) { background: linear-gradient(180deg, #e6e4ff, #dcebff 50%, #f3e4ff) !important; }
+div:has(> .hp-hero) > header { background: #eeecff !important; }
+.hp-hero + div { background: #e6e4ff !important; border-bottom: 0 !important; }

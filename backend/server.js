@@ -120,6 +120,79 @@ app.delete('/api/courses/:id', (req, res) => {
   res.json({ deleted: true, id: req.params.id });
 });
 
+// API bài học
+// Bài mẫu giống giao diện, được lưu lại ở lần thay đổi đầu tiên
+const DEFAULT_LESSONS = [
+  {
+    id: 101,
+    title: "Bài 1: Tổng quan về Công nghệ phần mềm",
+    duration: "15 phút",
+    videoUrl: "",
+    content: "Khái niệm cơ bản về vòng đời phát triển phần mềm (SDLC).",
+  },
+  {
+    id: 102,
+    title: "Bài 2: Quy trình Agile & Khung làm việc Scrum",
+    duration: "25 phút",
+    videoUrl: "",
+    content: "Vai trò Product Owner, Scrum Master, Developers và các nghi lễ Scrum.",
+  },
+  {
+    id: 103,
+    title: "Bài 3: Quản lý mã nguồn nhóm với Git & GitHub",
+    duration: "30 phút",
+    videoUrl: "",
+    content: "Quy trình branch, commit, push và tạo Pull Request review code.",
+  },
+];
+
+function withCourse(req, res, handler) {
+  const courses = readCourses();
+  const course = courses.find((c) => String(c.id) === String(req.params.id));
+  if (!course) return res.status(404).json({ message: 'Không tìm thấy khóa học' });
+  if (!Array.isArray(course.lessons)) {
+    course.lessons = DEFAULT_LESSONS.map((l) => ({ ...l }));
+  }
+  handler(course, () => {
+    course.lessonsCount = course.lessons.length;
+    writeCourses(courses);
+  });
+}
+
+app.post('/api/courses/:id/lessons', (req, res) => {
+  if (!req.body.title?.trim()) {
+    return res.status(400).json({ message: 'Thiếu tên bài học' });
+  }
+  withCourse(req, res, (course, save) => {
+    const lesson = { ...req.body, id: Date.now() };
+    course.lessons.push(lesson);
+    save();
+    res.status(201).json(lesson);
+  });
+});
+
+app.put('/api/courses/:id/lessons/:lessonId', (req, res) => {
+  withCourse(req, res, (course, save) => {
+    const lesson = course.lessons.find((l) => String(l.id) === req.params.lessonId);
+    if (!lesson) return res.status(404).json({ message: 'Không tìm thấy bài học' });
+    Object.assign(lesson, req.body, { id: lesson.id });
+    save();
+    res.json(lesson);
+  });
+});
+
+app.delete('/api/courses/:id/lessons/:lessonId', (req, res) => {
+  withCourse(req, res, (course, save) => {
+    const rest = course.lessons.filter((l) => String(l.id) !== req.params.lessonId);
+    if (rest.length === course.lessons.length) {
+      return res.status(404).json({ message: 'Không tìm thấy bài học' });
+    }
+    course.lessons = rest;
+    save();
+    res.json({ deleted: true });
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
 });
