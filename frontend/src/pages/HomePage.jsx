@@ -292,6 +292,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div style={styles.stats}>
+        {[
+          [courses.length, "khóa học"],
+          [categories.length - 1, "danh mục"],
+          [courses.reduce((sum, c) => sum + (Number(c.lessonsCount) || 0), 0), "bài học"]
+        ].map(([value, label]) => (
+          <div key={label} style={styles.statItem}>
+            <strong style={styles.statValue}>{value}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+
       <main style={styles.main}>
         {canCreateCourse && showQuickCreate && (
           <form onSubmit={handleQuickCreateSubmit} style={styles.quickForm}>
@@ -395,6 +408,11 @@ export default function HomePage() {
           </div>
         )}
       </main>
+
+      <footer style={styles.siteFooter}>
+        <strong>Mini LMS</strong>
+        <span>Đồ án Hệ thống Quản lý Học tập Trực tuyến</span>
+      </footer>
     </div>
   );
 }
@@ -416,6 +434,28 @@ const animationCss = `
 `;
 
 const styles = {
+  stats: {
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: "48px",
+    padding: "22px 16px",
+    backgroundColor: "#ffffff",
+    borderBottom: "1px solid #e2e8f0",
+    color: "#64748b"
+  },
+  statItem: { display: "flex", flexDirection: "column", alignItems: "center" },
+  statValue: { fontSize: "28px", color: "#14205a" },
+  siteFooter: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "4px",
+    padding: "28px 16px 96px",
+    backgroundColor: "#14205a",
+    color: "#dbe4ff",
+    textAlign: "center"
+  },
   page: {
     minHeight: "100vh",
     backgroundColor: "#f8fafc",
