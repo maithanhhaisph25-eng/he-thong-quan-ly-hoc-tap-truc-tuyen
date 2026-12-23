@@ -13,3 +13,4 @@
 .au-form a{color:#1d4ed8;text-align:center;font-size:14px;text-decoration:none}
 .au-error{margin:0;padding:10px 12px;border-radius:10px;background:#fee2e2;color:#991b1b;font-size:14px}
 @media(max-width:700px){.au-box{flex-direction:column}.au-side,.au-form{padding:26px}}
+.au-form button.au-demo{background:#fff;color:#14205a;border:1px dashed #64748b}
