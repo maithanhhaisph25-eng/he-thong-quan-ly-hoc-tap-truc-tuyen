@@ -1,0 +1,32 @@
+.lp{display:flex;min-height:100vh;background:#eef2fb;color:#0f172a;font-family:'Be Vietnam Pro',system-ui,sans-serif}
+.lp-side{width:320px;flex-shrink:0;box-sizing:border-box;padding:24px 18px;background:#14205a;color:#fff}
+.lp-back{background:none;border:0;padding:0;color:#bfd0ff;cursor:pointer;font-size:14px}
+.lp-side h4{margin:24px 0 8px;font-size:18px}
+.lp-role{font-size:13px;color:#bfd0ff}
+.lp-bar{height:8px;margin:8px 0 20px;background:#2b3a7e;border-radius:9px;overflow:hidden}
+.lp-bar div{height:100%;background:#34d399;transition:width .3s}
+.lp-item{display:flex;gap:12px;align-items:center;width:100%;margin-bottom:8px;padding:12px;border:0;border-radius:12px;background:transparent;color:#dbe4ff;text-align:left;font:inherit;font-size:14px;cursor:pointer}
+.lp-item:hover{background:#223174}
+.lp-item.on{background:#fff;color:#14205a;font-weight:600}
+.lp-num{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#2b3a7e;color:#fff}
+.lp-item.done .lp-num{background:#059669}
+.lp-main{flex:1;min-width:0;box-sizing:border-box;padding:32px max(20px,calc((100% - 880px)/2))}
+.lp-hero{padding:32px;margin-bottom:20px;border-radius:18px;background:#1d4ed8;color:#fff}
+.lp-hero h2{margin:0 0 8px;font-size:30px;line-height:1.35}
+.lp-hero span{font-size:14px;color:#dbe6ff}
+.lp-content{margin-bottom:20px;padding:28px 32px;min-height:180px;background:#fff;border-radius:18px;border:1px solid #dbe3f4;font-size:17px;line-height:1.8}
+.lp-nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid #cfd9ee}
+.lp-nav button{padding:11px 18px;border:1px solid #1d4ed8;border-radius:10px;background:#fff;color:#1d4ed8;font-weight:600;cursor:pointer}
+.lp-nav button:disabled{opacity:.4;cursor:default}
+@media(max-width:760px){.lp{flex-direction:column}.lp-side{width:100%}.lp-hero h2{font-size:22px}}
+@keyframes lp-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.lp-hero,.lp-content,.lp-sec,.lp-item{animation:lp-up .5s ease both}
+.lp-item,.lp-nav button{transition:transform .2s,background .2s}
+.lp-item:hover{transform:translateX(6px)}
+.lp-nav button:not(:disabled):hover{transform:translateY(-3px)}
+.lp-content h3{margin:22px 0 8px;font-size:18px;color:#14205a}
+.lp-sec{margin-bottom:10px;padding:12px 16px;border:1px solid #dbe3f4;border-radius:12px}
+.lp-sec summary{cursor:pointer;font-weight:700}
+.lp-sec p{margin:8px 0 0;animation:lp-up .35s ease both}
+.lp-practice{margin-top:18px;padding:14px 18px;background:#fff7e6;border-left:5px solid #f59e0b;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.lp *{animation:none!important;transition:none!important}}
