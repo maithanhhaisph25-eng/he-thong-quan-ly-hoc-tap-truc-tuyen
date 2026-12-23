@@ -12,3 +12,9 @@
 .cd-text{flex:1;min-width:0}
 .cd-text small{display:block;margin-top:4px;color:#64748b;font-size:13px}
 @media(max-width:600px){.cd-hero{padding:22px}.cd-hero h1{font-size:23px}.cd-item{flex-wrap:wrap}}
+@keyframes cd-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cd-hero,.cd-item{animation:cd-up .5s ease both}
+.cd-item{transition:box-shadow .2s,translate .2s}
+.cd-item:hover{translate:0 -4px;box-shadow:0 10px 24px rgba(29,78,216,.16)}
+.cd-goals{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.7;color:#334155}
+@media(prefers-reduced-motion:reduce){.cd *{animation:none!important;transition:none!important}}

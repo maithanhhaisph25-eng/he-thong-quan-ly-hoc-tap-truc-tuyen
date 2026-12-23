@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import "./LessonLearnPage.css";
+import { LESSON_DETAILS } from "../data/lessonDetails";
 
 function getCurrentUser() {
   try {
@@ -244,6 +245,8 @@ export default function LessonLearnPage() {
   const goTo = (lesson) => navigate(`/courses/${id || 1}/learn/${lesson.id}`);
   const roleLabel = { student: "Sinh viên", instructor: "Giảng viên", admin: "Quản trị viên" }[role] || "Khách";
 
+  const detail = LESSON_DETAILS[currentLesson.id];
+
   return (
     <div className="lp">
       <aside className="lp-side">
@@ -262,6 +265,7 @@ export default function LessonLearnPage() {
             <button
               key={lesson.id}
               type="button"
+              style={{ animationDelay: `${i * 0.1}s` }}
               className={`lp-item${isActive ? " on" : ""}${isDone ? " done" : ""}`}
               onClick={() => goTo(lesson)}
             >
@@ -300,7 +304,23 @@ export default function LessonLearnPage() {
           </div>
         )}
 
-        <div className="lp-content">{currentLesson.content}</div>
+        <div className="lp-content" key={currentLesson.id}>
+          <p>{currentLesson.content}</p>
+          {detail && (
+            <>
+              <h3>Mục tiêu bài học</h3>
+              <ul>{detail.goals.map((g) => <li key={g}>{g}</li>)}</ul>
+              <h3>Nội dung chính</h3>
+              {detail.sections.map(([title, text], i) => (
+                <details key={title} className="lp-sec" style={{ animationDelay: `${i * 0.12}s` }} open={i === 0}>
+                  <summary>{title}</summary>
+                  <p>{text}</p>
+                </details>
+              ))}
+              <div className="lp-practice"><strong>Bài tập thực hành:</strong> {detail.practice}</div>
+            </>
+          )}
+        </div>
 
         {isStaff && isEditing && (
           <form
