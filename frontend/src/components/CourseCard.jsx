@@ -6,10 +6,25 @@ const CATEGORY_COLORS = {
   "Lập trình Web": "#7c3aed"
 };
 
+// Mỗi danh mục một màu bìa và một biểu tượng
+const CATEGORY_COVERS = {
+  "công nghệ phần mềm": ["#14205a", "#2563eb", "⚙️"],
+  "cơ sở dữ liệu": ["#064e3b", "#14b8a6", "🗄️"],
+  "lập trình web": ["#4c1d95", "#a855f7", "🌐"],
+  "lập trình": ["#7c2d12", "#f97316", "💻"],
+  "toán": ["#831843", "#ec4899", "📐"]
+};
+
 export default function CourseCard({ course, onSelectCourse }) {
   const accent = CATEGORY_COLORS[course.category] || "#475569";
+  const [from, to, icon] =
+    CATEGORY_COVERS[String(course.category || "").trim().toLowerCase()] || ["#1e293b", "#64748b", "📘"];
   return (
-    <div style={{ ...styles.card, borderTop: `5px solid ${accent}` }}>
+    <div style={styles.card}>
+      <div style={{ ...styles.cover, background: `linear-gradient(135deg, ${from}, ${to})` }} aria-hidden="true">
+        {icon}
+      </div>
+
       <div style={styles.badgeRow}>
         <span style={{ ...styles.badge, color: accent, backgroundColor: `${accent}14` }}>{course.category}</span>
         <span style={styles.metaText}>{course.lessonsCount} bài học</span>
@@ -34,10 +49,19 @@ export default function CourseCard({ course, onSelectCourse }) {
 }
 
 const styles = {
+  cover: {
+    margin: "-22px -22px 4px",
+    height: "110px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: "48px"
+  },
   card: {
     border: "1px solid #e2e8f0",
     borderRadius: "16px",
     padding: "22px",
+    overflow: "hidden",
     backgroundColor: "#ffffff",
     display: "flex",
     flexDirection: "column",
