@@ -121,11 +121,38 @@ app.delete('/api/courses/:id', (req, res) => {
 });
 
 // API bài học
+// Bài mẫu giống giao diện, được lưu lại ở lần thay đổi đầu tiên
+const DEFAULT_LESSONS = [
+  {
+    id: 101,
+    title: "Bài 1: Tổng quan về Công nghệ phần mềm",
+    duration: "15 phút",
+    videoUrl: "",
+    content: "Khái niệm cơ bản về vòng đời phát triển phần mềm (SDLC).",
+  },
+  {
+    id: 102,
+    title: "Bài 2: Quy trình Agile & Khung làm việc Scrum",
+    duration: "25 phút",
+    videoUrl: "",
+    content: "Vai trò Product Owner, Scrum Master, Developers và các nghi lễ Scrum.",
+  },
+  {
+    id: 103,
+    title: "Bài 3: Quản lý mã nguồn nhóm với Git & GitHub",
+    duration: "30 phút",
+    videoUrl: "",
+    content: "Quy trình branch, commit, push và tạo Pull Request review code.",
+  },
+];
+
 function withCourse(req, res, handler) {
   const courses = readCourses();
   const course = courses.find((c) => String(c.id) === String(req.params.id));
   if (!course) return res.status(404).json({ message: 'Không tìm thấy khóa học' });
-  course.lessons = course.lessons || [];
+  if (!Array.isArray(course.lessons)) {
+    course.lessons = DEFAULT_LESSONS.map((l) => ({ ...l }));
+  }
   handler(course, () => {
     course.lessonsCount = course.lessons.length;
     writeCourses(courses);

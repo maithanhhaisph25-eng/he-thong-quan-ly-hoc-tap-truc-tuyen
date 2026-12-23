@@ -82,7 +82,7 @@ function buildCourseData(rawCourse, courseId) {
   };
 
   const lessons =
-    Array.isArray(base.lessons) && base.lessons.length > 0
+    Array.isArray(base.lessons)
       ? base.lessons
       : DEFAULT_LESSONS;
 
