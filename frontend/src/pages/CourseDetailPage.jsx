@@ -143,6 +143,30 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
     });
   }, [id, stateCourse]);
 
+  // Lấy bài học mới nhất từ server để tải lại trang không bị mất
+  useEffect(() => {
+    let ignore = false;
+    axios
+      .get(`${API_BASE}/courses`)
+      .then((res) => {
+        const found = res.data.find((c) => String(c.id) === String(id));
+        if (ignore || !found) return;
+        const fresh = buildCourseData(found, id);
+        setCourse(fresh);
+        setCourseForm({
+          title: fresh.title,
+          instructor: fresh.instructor,
+          description: fresh.description,
+        });
+      })
+      .catch(() => {
+        // Server chưa chạy thì giữ dữ liệu hiện có
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [id, stateCourse]);
+
   const handleEnroll = () => {
     if (!currentUser) {
       alert("Vui lòng đăng nhập tài khoản Sinh viên để đăng ký khóa học!");
