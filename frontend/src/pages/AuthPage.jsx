@@ -11,6 +11,14 @@ export default function AuthPage({ mode }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const enterDemo = () => {
+    const role = isRegister ? form.role : "student";
+    const name = "Người dùng demo";
+    localStorage.setItem("user", JSON.stringify({ name, full_name: name, email: "demo@local", role }));
+    localStorage.removeItem("token");
+    navigate("/");
+  };
+
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const submit = async (e) => {
@@ -70,6 +78,9 @@ export default function AuthPage({ mode }) {
         <button type="submit" disabled={busy}>
           {busy ? "Đang xử lý..." : isRegister ? "Đăng ký" : "Đăng nhập"}
         </button>
+        <button type="button" onClick={enterDemo} style={styles.demo}>
+          Vào chế độ demo (không kiểm tra tài khoản)
+        </button>
         <Link to={isRegister ? "/login" : "/register"}>
           {isRegister ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}
         </Link>
@@ -79,3 +90,7 @@ export default function AuthPage({ mode }) {
     </div>
   );
 }
+
+const styles = {
+  demo: { padding: "10px 12px", border: "1px dashed #64748b", borderRadius: 8, background: "#fff", color: "#0f172a", cursor: "pointer" },
+};
