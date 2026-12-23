@@ -19,3 +19,13 @@
 .lp-nav button{padding:11px 18px;border:1px solid #1d4ed8;border-radius:10px;background:#fff;color:#1d4ed8;font-weight:600;cursor:pointer}
 .lp-nav button:disabled{opacity:.4;cursor:default}
 @media(max-width:760px){.lp{flex-direction:column}.lp-side{width:100%}.lp-hero h2{font-size:22px}}
+/* Đồng bộ giao diện với trang chủ */
+.lp-side{background:linear-gradient(180deg,#14205a,#1c2f80)}
+.lp-hero{background:linear-gradient(135deg,#14205a,#2447b5);box-shadow:0 14px 32px rgba(20,32,90,.2)}
+.lp-content{box-shadow:0 8px 24px rgba(20,32,90,.08)}
+.lp-main button{transition:transform .15s,box-shadow .15s}
+.lp-main button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,32,90,.18)}
+.lp-main label:has(input[type=radio]){padding:12px 16px;margin-bottom:8px!important;border:1px solid #dbe3f4;border-radius:12px;background:#fff;color:#0f172a}
+.lp-main label:has(input[type=radio]):hover{border-color:#2447b5}
+.lp-main label:has(input[type=radio]:checked){border-color:#2447b5;background:#e9eefb}
+@media(prefers-reduced-motion:reduce){.lp-main button{transition:none}}
