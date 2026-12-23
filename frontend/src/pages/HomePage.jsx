@@ -232,7 +232,7 @@ export default function HomePage() {
       </header>
 
       <div style={styles.demoRoleBar}>
-        <span style={styles.demoLabel}>Thử vai trò:</span>
+        <span style={styles.demoLabel}>Chế độ thử nghiệm:</span>
         {["student", "instructor", "admin"].map((r) => {
           const isCurrent = role === r;
           return (
