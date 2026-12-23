@@ -21,6 +21,11 @@ function AppContent() {
     );
   };
 
+  const handleDeleteCourse = (courseId) => {
+    setCourses((prev) => prev.filter((course) => course.id !== courseId));
+    setEnrolledIds((prev) => prev.filter((id) => id !== courseId));
+  };
+
   const handleCreateCourse = (newCourse) => {
     setCourses((prev) => [newCourse, ...prev]);
     navigate("/courses");
@@ -38,6 +43,7 @@ function AppContent() {
             courses={courses}
             enrolledIds={enrolledIds}
             onToggleEnroll={handleToggleEnroll}
+            onDeleteCourse={handleDeleteCourse}
           />
         }
       />
