@@ -74,10 +74,10 @@ function AppContent() {
   };
 
   const handleDeleteCourse = (courseId) => {
-    const rest = courses.filter((course) => course.id !== courseId);
+    const rest = readCourses().filter((course) => String(course.id) !== String(courseId));
     saveList(COURSES_KEY, rest);
     setCourses(rest);
-    setEnrolledIds((prev) => prev.filter((id) => id !== courseId));
+    setEnrolledIds((prev) => prev.filter((id) => String(id) !== String(courseId)));
   };
 
   const handleCreateCourse = (newCourse) => {
@@ -105,7 +105,7 @@ function AppContent() {
         path="/courses/create"
         element={<CreateCoursePage onCreateCourse={handleCreateCourse} />}
       />
-      <Route path="/courses/:id" element={<CourseDetailPage />} />
+      <Route path="/courses/:id" element={<CourseDetailPage onCourseDeleted={handleDeleteCourse} />} />
       <Route
         path="/courses/:id/learn/:lessonId"
         element={<LessonLearnPage />}
