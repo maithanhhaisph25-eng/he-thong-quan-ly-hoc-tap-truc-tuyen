@@ -82,7 +82,7 @@ function buildCourseData(rawCourse, courseId) {
   };
 
   const lessons =
-    Array.isArray(base.lessons) && base.lessons.length > 0
+    Array.isArray(base.lessons)
       ? base.lessons
       : DEFAULT_LESSONS;
 
@@ -122,7 +122,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
   });
 
   // State sửa thông tin khóa học (HTQLHTTP-11)
-  const [isEditingCourse, setIsEditingCourse] = useState(false);
+  const [isEditingCourse, setIsEditingCourse] = useState(Boolean(location.state?.openEdit));
   const [courseForm, setCourseForm] = useState({
     title: initialCourse.title,
     instructor: initialCourse.instructor,
