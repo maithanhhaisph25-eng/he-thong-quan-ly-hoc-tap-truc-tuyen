@@ -252,6 +252,12 @@ export default function HomePage() {
       </div>
 
       <section style={styles.hero}>
+        <style>{animationCss}</style>
+        {["📚", "🎓", "💡", "✏️"].map((icon, i) => (
+          <span key={icon} className={`hp-float hp-float-${i}`} aria-hidden="true">
+            {icon}
+          </span>
+        ))}
         <h1 style={styles.heroTitle}>Khám phá các khóa học trực tuyến</h1>
         <p style={styles.heroSubtitle}>
           Theo dõi bài giảng, ôn tập kiến thức và phát triển kỹ năng cùng giảng viên và bạn học.
@@ -375,7 +381,7 @@ export default function HomePage() {
             Không tìm thấy khóa học phù hợp với từ khóa hoặc danh mục đã chọn.
           </p>
         ) : (
-          <div style={styles.grid}>
+          <div className="hp-grid" style={styles.grid}>
             {filteredCourses.map((course) => (
               <CourseCard
                 key={course.id}
@@ -392,6 +398,22 @@ export default function HomePage() {
     </div>
   );
 }
+
+const animationCss = `
+  .hp-float { position: absolute; font-size: 44px; pointer-events: none; animation: hp-float 5s ease-in-out infinite; }
+  .hp-float-0 { left: 9%; top: 18%; }
+  .hp-float-1 { right: 10%; top: 14%; animation-delay: -1.2s; }
+  .hp-float-2 { left: 15%; bottom: 14%; animation-delay: -2.4s; }
+  .hp-float-3 { right: 15%; bottom: 18%; animation-delay: -3.6s; }
+  @keyframes hp-float { 50% { transform: translateY(-16px) rotate(8deg); } }
+  .hp-grid > div { transition: transform 0.2s, box-shadow 0.2s; }
+  .hp-grid > div:hover { transform: translateY(-6px); box-shadow: 0 16px 32px rgba(20, 32, 90, 0.18) !important; }
+  @media (max-width: 900px) { .hp-float { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hp-float { animation: none; }
+    .hp-grid > div { transition: none; }
+  }
+`;
 
 const styles = {
   page: {
@@ -515,6 +537,8 @@ const styles = {
     fontWeight: 600
   },
   hero: {
+    position: "relative",
+    overflow: "hidden",
     background: "linear-gradient(135deg, #14205a, #2447b5)",
     padding: "56px max(24px, calc((100% - 1064px) / 2))",
     textAlign: "center"
