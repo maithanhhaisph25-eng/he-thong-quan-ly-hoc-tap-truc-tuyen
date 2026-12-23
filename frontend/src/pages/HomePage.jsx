@@ -1,3 +1,4 @@
+import "./HomeEffects.css";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { mockCourses } from "../data/mockCourses";
@@ -251,7 +252,7 @@ export default function HomePage() {
         })}
       </div>
 
-      <section style={styles.hero}>
+      <section className="hp-hero" style={styles.hero}>
         <style>{animationCss}</style>
         {["📚", "🎓", "💡", "✏️"].map((icon, i) => (
           <span key={icon} className={`hp-float hp-float-${i}`} aria-hidden="true">
