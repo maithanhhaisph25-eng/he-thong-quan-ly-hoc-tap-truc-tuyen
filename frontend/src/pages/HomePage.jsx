@@ -223,9 +223,10 @@ export default function HomePage() {
               </button>
             </>
           ) : (
-            <Link to="/courses" style={styles.loginBtn}>
-              Vào khóa học
-            </Link>
+            <>
+              <Link to="/login" style={styles.loginBtn}>Đăng nhập</Link>
+              <Link to="/register" style={styles.navLink}>Đăng ký</Link>
+            </>
           )}
         </div>
       </header>
