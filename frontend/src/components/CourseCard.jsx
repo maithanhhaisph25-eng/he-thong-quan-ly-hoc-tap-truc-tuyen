@@ -36,14 +36,14 @@ export default function CourseCard({ course, onSelectCourse }) {
 const styles = {
   card: {
     border: "1px solid #e2e8f0",
-    borderRadius: "12px",
+    borderRadius: "16px",
     padding: "22px",
     backgroundColor: "#ffffff",
     display: "flex",
     flexDirection: "column",
     justifyContent: "flex-start",
     gap: "12px",
-    boxShadow: "0 2px 8px rgba(15, 23, 42, 0.05)"
+    boxShadow: "0 8px 24px rgba(20, 32, 90, 0.08)"
   },
   badgeRow: {
     display: "flex",
@@ -78,7 +78,11 @@ const styles = {
     margin: 0,
     fontSize: "14px",
     lineHeight: 1.5,
-    color: "#475569"
+    color: "#475569",
+    display: "-webkit-box",
+    WebkitLineClamp: 3,
+    WebkitBoxOrient: "vertical",
+    overflow: "hidden"
   },
   footer: {
     marginTop: "auto",
