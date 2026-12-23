@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import BackButton from "../components/BackButton";
 import "./CourseDetailPage.css";
+import { LESSON_DETAILS } from "../data/lessonDetails";
 
 const API_BASE = "http://localhost:5000/api";
 const STORAGE_COURSES_KEY = "mini_lms_courses_v1";
@@ -623,7 +624,7 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
       <h3>Nội dung khóa học ({course.lessons?.length || 0} bài học)</h3>
       <div className="cd-list">
         {(course.lessons || []).map((lesson, index) => (
-          <div key={lesson.id} className="cd-item" onClick={() => handleOpenLesson(lesson.id)}>
+          <div key={lesson.id} className="cd-item" style={{ animationDelay: `${index * 0.1}s` }} onClick={() => handleOpenLesson(lesson.id)}>
             <span className="cd-num">{index + 1}</span>
             <div className="cd-text">
               <strong>{lesson.title.replace(/^Bài\s*\d+\s*:\s*/, "")}</strong>
@@ -631,6 +632,11 @@ export default function CourseDetailPage({ onCourseUpdated, onCourseDeleted }) {
                 Thời lượng: {lesson.duration || "15 phút"}
                 {lesson.content ? ` • ${lesson.content}` : ""}
               </small>
+              {LESSON_DETAILS[lesson.id] && (
+                <ul className="cd-goals">
+                  {LESSON_DETAILS[lesson.id].goals.map((g) => <li key={g}>{g}</li>)}
+                </ul>
+              )}
             </div>
 
             {isStaff && (

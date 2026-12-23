@@ -19,3 +19,14 @@
 .lp-nav button{padding:11px 18px;border:1px solid #1d4ed8;border-radius:10px;background:#fff;color:#1d4ed8;font-weight:600;cursor:pointer}
 .lp-nav button:disabled{opacity:.4;cursor:default}
 @media(max-width:760px){.lp{flex-direction:column}.lp-side{width:100%}.lp-hero h2{font-size:22px}}
+@keyframes lp-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.lp-hero,.lp-content,.lp-sec,.lp-item{animation:lp-up .5s ease both}
+.lp-item,.lp-nav button{transition:transform .2s,background .2s}
+.lp-item:hover{transform:translateX(6px)}
+.lp-nav button:not(:disabled):hover{transform:translateY(-3px)}
+.lp-content h3{margin:22px 0 8px;font-size:18px;color:#14205a}
+.lp-sec{margin-bottom:10px;padding:12px 16px;border:1px solid #dbe3f4;border-radius:12px}
+.lp-sec summary{cursor:pointer;font-weight:700}
+.lp-sec p{margin:8px 0 0;animation:lp-up .35s ease both}
+.lp-practice{margin-top:18px;padding:14px 18px;background:#fff7e6;border-left:5px solid #f59e0b;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.lp *{animation:none!important;transition:none!important}}
