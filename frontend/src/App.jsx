@@ -5,6 +5,7 @@ import CourseListPage from "./pages/CourseListPage";
 import CourseDetailPage from "./pages/CourseDetailPage";
 import CreateCoursePage from "./pages/CreateCoursePage";
 import LessonLearnPage from "./pages/LessonLearnPage";
+import AuthPage from "./pages/AuthPage";
 import { mockCourses } from "./data/mockCourses";
 
 function AppContent() {
@@ -28,6 +29,8 @@ function AppContent() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+      <Route path="/register" element={<AuthPage key="register" mode="register" />} />
       <Route
         path="/courses"
         element={
