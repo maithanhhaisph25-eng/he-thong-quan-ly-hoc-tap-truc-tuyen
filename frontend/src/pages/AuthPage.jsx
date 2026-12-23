@@ -10,7 +10,6 @@ export default function AuthPage({ mode }) {
   const [form, setForm] = useState({ full_name: "", email: "", password: "", role: "student" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [offline, setOffline] = useState(false);
 
   const enterDemo = () => {
     const role = isRegister ? form.role : "student";
@@ -25,7 +24,6 @@ export default function AuthPage({ mode }) {
   const submit = async (e) => {
     e.preventDefault();
     setError("");
-    setOffline(false);
     setBusy(true);
     try {
       const res = await fetch(`${AUTH_API}/${mode}`, {
@@ -35,7 +33,6 @@ export default function AuthPage({ mode }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setOffline(res.status >= 500);
         setError(data.error || "Không thực hiện được, vui lòng thử lại.");
         return;
       }
@@ -43,7 +40,6 @@ export default function AuthPage({ mode }) {
       localStorage.setItem("token", data.token);
       navigate("/");
     } catch {
-      setOffline(true);
       setError("Không kết nối được máy chủ đăng nhập (cổng 5001).");
     } finally {
       setBusy(false);
@@ -82,11 +78,9 @@ export default function AuthPage({ mode }) {
         <button type="submit" disabled={busy}>
           {busy ? "Đang xử lý..." : isRegister ? "Đăng ký" : "Đăng nhập"}
         </button>
-        {offline && (
-          <button type="button" onClick={enterDemo} style={styles.demo}>
-            Vào chế độ demo (không kiểm tra tài khoản)
-          </button>
-        )}
+        <button type="button" onClick={enterDemo} style={styles.demo}>
+          Vào chế độ demo (không kiểm tra tài khoản)
+        </button>
         <Link to={isRegister ? "/login" : "/register"}>
           {isRegister ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}
         </Link>
