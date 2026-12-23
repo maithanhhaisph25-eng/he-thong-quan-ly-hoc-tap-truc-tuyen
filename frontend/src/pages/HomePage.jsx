@@ -404,7 +404,7 @@ const styles = {
     top: 0,
     position: "sticky",
     backgroundColor: "#ffffff",
-    borderBottom: "1px solid #e2e8f0",
+    boxShadow: "0 2px 12px rgba(20, 32, 90, 0.08)",
     padding: "14px max(24px, calc((100% - 1064px) / 2))",
     display: "flex",
     justifyContent: "space-between",
@@ -515,36 +515,36 @@ const styles = {
     fontWeight: 600
   },
   hero: {
-    backgroundColor: "#eff6ff",
-    borderBottom: "1px solid #dbeafe",
-    padding: "32px max(24px, calc((100% - 1064px) / 2))",
-    textAlign: "left"
+    background: "linear-gradient(135deg, #14205a, #2447b5)",
+    padding: "56px max(24px, calc((100% - 1064px) / 2))",
+    textAlign: "center"
   },
   heroTitle: {
-    margin: "0 0 8px",
-    fontSize: "32px",
-    color: "#0f172a"
+    margin: "0 0 12px",
+    fontSize: "clamp(28px, 4vw, 42px)",
+    color: "#ffffff"
   },
   heroSubtitle: {
-    margin: "0 0 20px",
+    margin: "0 auto 28px",
     maxWidth: "620px",
-    fontSize: "15px",
-    color: "#475569"
+    fontSize: "16px",
+    color: "#dbe4ff"
   },
   filterBar: {
     maxWidth: "820px",
-    margin: "0",
+    margin: "0 auto",
     display: "flex",
     flexDirection: "column",
-    gap: "12px",
-    alignItems: "flex-start"
+    gap: "16px",
+    alignItems: "center"
   },
   searchInput: {
     boxSizing: "border-box",
     width: "100%",
-    maxWidth: "560px",
-    padding: "13px 16px",
-    borderRadius: "10px",
+    maxWidth: "620px",
+    padding: "15px 22px",
+    borderRadius: "999px",
+    boxShadow: "0 10px 30px rgba(0, 0, 0, 0.2)",
     borderWidth: "1px",
     borderStyle: "solid",
     borderColor: "#cbd5e1",
@@ -554,7 +554,7 @@ const styles = {
   categoryList: {
     display: "flex",
     flexWrap: "wrap",
-    justifyContent: "flex-start",
+    justifyContent: "center",
     gap: "8px"
   },
   catButton: {
