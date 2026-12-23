@@ -137,7 +137,7 @@ export default function CreateCoursePage({
 
   return (
     <div className="cc">
-      <BackButton to="/" label="← Quay lại danh sách khóa học" />
+      <BackButton to="/courses" label="← Quay lại danh sách khóa học" />
 
       <header className="cc-hero">
         <h2>{isEditing ? "Chỉnh sửa khóa học" : "Tạo khóa học mới"}</h2>
