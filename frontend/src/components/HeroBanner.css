@@ -1,0 +1,26 @@
+.hero{--mx:0;--my:0;position:relative;overflow:hidden;text-align:center;color:#fff;padding:64px 16px 32px;
+  background:linear-gradient(120deg,#1d4ed8,#7c3aed,#db2777,#0891b2,#1d4ed8);background-size:300% 300%;animation:hero-bg 14s ease infinite}
+.hero h1{font-size:clamp(28px,4.5vw,52px);margin:0;animation:hero-pop .8s cubic-bezier(.2,1.6,.4,1) both}
+.hero h1,.hero p,.hero-search,.hero-chips,.hero-stats{position:relative;z-index:1}
+.hero-sub{font-size:20px}
+.hero-sub b{display:inline-block;color:#fde047;animation:hero-pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.hero-search{width:min(560px,100%);box-sizing:border-box;padding:16px 24px;border:0;border-radius:99px;font-size:16px;
+  color:#111827;background:#fff;box-shadow:0 10px 30px #0004;transition:transform .25s}
+.hero-search:focus{transform:scale(1.05);outline:3px solid #fde047}
+.hero-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0 32px}
+.hero-chips button{padding:8px 18px;border-radius:99px;border:1px solid #fff8;background:#ffffff26;color:#fff;cursor:pointer;transition:transform .2s}
+.hero-chips button:hover{transform:translateY(-4px) rotate(-2deg)}
+.hero-chips button.on{background:#fde047;color:#1e1b4b;border-color:#fde047}
+.hero-stats{display:flex;justify-content:center;gap:48px}
+.hero-stats strong{display:block;font-size:36px}
+.hero-icon{position:absolute;font-size:36px;pointer-events:none;transition:translate .2s;
+  translate:calc(var(--mx)*var(--d,40px)) calc(var(--my)*var(--d,40px))}
+.hero-icon span{display:block;animation:hero-float 4s ease-in-out infinite}
+.i0{left:7%;top:18%}.i1{right:9%;top:14%;--d:-60px}.i2{left:14%;top:56%;--d:70px}.i3{right:13%;top:52%}
+.i4{left:4%;top:80%;--d:-40px}.i5{right:5%;top:78%;--d:90px}.i6{left:48%;top:4%;--d:-30px}
+.i1 span,.i4 span{animation-delay:-1.3s}.i2 span,.i5 span{animation-delay:-2.6s}
+@keyframes hero-bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes hero-float{50%{transform:translateY(-22px) rotate(12deg)}}
+@keyframes hero-pop{from{opacity:0;transform:translateY(24px) scale(.8)}}
+@media(max-width:600px){.hero-icon{opacity:.4;font-size:26px}.hero-stats{gap:24px}}
+@media(prefers-reduced-motion:reduce){.hero,.hero *{animation:none!important;transition:none!important}}
