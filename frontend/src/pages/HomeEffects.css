@@ -30,7 +30,7 @@
 .hp-hero::after {
   bottom: -1px;
   height: 60px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' width='600' height='60'%3E%3Cpath d='M0 30 Q150 0 300 30 T600 30 V60 H0Z' fill='%23ffffff' fill-opacity='.25'/%3E%3Cpath d='M0 42 Q150 62 300 42 T600 42 V60 H0Z' fill='%23ffffff'/%3E%3C/svg%3E") repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' width='600' height='60'%3E%3Cpath d='M0 30 Q150 0 300 30 T600 30 V60 H0Z' fill='%23e6e4ff' fill-opacity='.25'/%3E%3Cpath d='M0 42 Q150 62 300 42 T600 42 V60 H0Z' fill='%23e6e4ff'/%3E%3C/svg%3E") repeat-x;
   animation: hp-wave 9s linear infinite;
 }
 @keyframes hp-sky {
@@ -42,3 +42,8 @@
 @media (prefers-reduced-motion: reduce) {
   .hp-hero, .hp-hero::before, .hp-hero::after { animation: none; }
 }
+
+/* Nền trang */
+div:has(> .hp-hero) { background: linear-gradient(180deg, #e6e4ff, #dcebff 50%, #f3e4ff) !important; }
+div:has(> .hp-hero) > header { background: #eeecff !important; }
+.hp-hero + div { background: #e6e4ff !important; border-bottom: 0 !important; }
