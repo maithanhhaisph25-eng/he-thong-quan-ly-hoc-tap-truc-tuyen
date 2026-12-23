@@ -9,12 +9,22 @@ export default function AuthPage({ mode }) {
   const [form, setForm] = useState({ full_name: "", email: "", password: "", role: "student" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
+
+  const enterDemo = () => {
+    const role = isRegister ? form.role : "student";
+    const name = "Người dùng demo";
+    localStorage.setItem("user", JSON.stringify({ name, full_name: name, email: "demo@local", role }));
+    localStorage.removeItem("token");
+    navigate("/");
+  };
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const submit = async (e) => {
     e.preventDefault();
     setError("");
+    setOffline(false);
     setBusy(true);
     try {
       const res = await fetch(`${AUTH_API}/${mode}`, {
@@ -24,6 +34,7 @@ export default function AuthPage({ mode }) {
       });
       const data = await res.json();
       if (!res.ok) {
+        setOffline(res.status >= 500);
         setError(data.error || "Không thực hiện được, vui lòng thử lại.");
         return;
       }
@@ -31,6 +42,7 @@ export default function AuthPage({ mode }) {
       localStorage.setItem("token", data.token);
       navigate("/");
     } catch {
+      setOffline(true);
       setError("Không kết nối được máy chủ đăng nhập (cổng 5001).");
     } finally {
       setBusy(false);
@@ -64,6 +76,11 @@ export default function AuthPage({ mode }) {
         <button type="submit" disabled={busy} style={styles.button}>
           {busy ? "Đang xử lý..." : isRegister ? "Đăng ký" : "Đăng nhập"}
         </button>
+        {offline && (
+          <button type="button" onClick={enterDemo} style={styles.demo}>
+            Vào chế độ demo (không kiểm tra tài khoản)
+          </button>
+        )}
         <Link to={isRegister ? "/login" : "/register"}>
           {isRegister ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}
         </Link>
@@ -80,5 +97,6 @@ const styles = {
   label: { display: "flex", flexDirection: "column", gap: 4, fontSize: 14 },
   input: { padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 15 },
   button: { padding: "10px 12px", border: 0, borderRadius: 8, background: "#2563eb", color: "#fff", fontSize: 15, cursor: "pointer" },
+  demo: { padding: "10px 12px", border: "1px dashed #64748b", borderRadius: 8, background: "#fff", color: "#0f172a", cursor: "pointer" },
   error: { margin: 0, color: "#b91c1c", fontSize: 14 },
 };
