@@ -418,6 +418,7 @@ export default function HomePage() {
 }
 
 const animationCss = `
+  div:has(> button + button + button):hover { opacity: 1 !important; }
   .hp-float { position: absolute; font-size: 44px; pointer-events: none; animation: hp-float 5s ease-in-out infinite; }
   .hp-float-0 { left: 9%; top: 18%; }
   .hp-float-1 { right: 10%; top: 14%; animation-delay: -1.2s; }
@@ -540,6 +541,9 @@ const styles = {
     cursor: "pointer"
   },
   demoRoleBar: {
+    opacity: 0.6,
+    transform: "scale(0.85)",
+    transformOrigin: "bottom right",
     boxShadow: "0 8px 24px rgba(15, 23, 42, 0.14)",
     borderRadius: "12px",
     border: "1px solid #e2e8f0",
