@@ -30,3 +30,15 @@
 .lp-sec p{margin:8px 0 0;animation:lp-up .35s ease both}
 .lp-practice{margin-top:18px;padding:14px 18px;background:#fff7e6;border-left:5px solid #f59e0b;border-radius:10px}
 @media(prefers-reduced-motion:reduce){.lp *{animation:none!important;transition:none!important}}
+.qz-q{animation:lp-up .5s ease both}
+.qz-opt{display:block;margin-bottom:8px;padding:11px 14px;border:2px solid #dbe3f4;border-radius:12px;background:#fff;cursor:pointer;transition:translate .2s,background .2s}
+.qz-opt:hover{translate:8px 0;background:#eef4ff}
+.qz-opt.picked{border-color:#7c3aed;background:#f1eaff;animation:qz-bounce .4s}
+.qz-opt.right{border-color:#16a34a;background:#dcfce7;animation:qz-bounce .6s}
+.qz-opt.wrong{border-color:#dc2626;background:#fee2e2;animation:qz-shake .5s}
+.qz-face{display:block;font-size:56px;text-align:center;animation:qz-bounce .8s infinite alternate}
+.qz-confetti{position:fixed;top:-40px;z-index:50;font-size:28px;pointer-events:none;animation:qz-fall 3s linear forwards}
+@keyframes qz-bounce{50%{transform:scale(1.06)}}
+@keyframes qz-shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes qz-fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.qz-confetti{display:none}}

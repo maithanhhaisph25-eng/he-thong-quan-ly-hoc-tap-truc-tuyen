@@ -252,6 +252,11 @@ export default function HomePage() {
         })}
       </div>
 
+      <div className="hp-splash" aria-hidden="true">
+        <span><i>📚</i><i>🎓</i><i>🚀</i></span>
+        Mini LMS
+      </div>
+
       <section className="hp-hero" style={styles.hero}>
         <style>{animationCss}</style>
         {["📚", "🎓", "💡", "✏️"].map((icon, i) => (
