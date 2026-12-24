@@ -21,10 +21,41 @@ Dự án xây dựng nền tảng học tập trực tuyến hỗ trợ Giảng 
 
 ---
 
-## Công nghệ dự kiến (Tech Stack)
-- **Quản lý công việc:** Jira
-- **Quản lý mã nguồn:** Git & GitHub
-- **Công nghệ phát triển (Frontend / Backend / Database):** Đang thống nhất trong Sprint 0
+## Công nghệ sử dụng
+- **Giao diện:** React 18, Vite, React Router
+- **API khóa học và bài học:** Node.js, Express (dữ liệu lưu ở `backend/data/courses.json`)
+- **API tài khoản và chấm quiz:** Python, Flask
+- **Cơ sở dữ liệu:** SQL Server
+- **Quản lý:** Git, GitHub, Jira
+
+## Cách cài đặt và chạy
+
+Cần có Node.js, Python 3, SQL Server và ODBC Driver 17 for SQL Server.
+
+**1. Database:** mở `database/schema_sqlserver.sql` trong SSMS và chạy, sau đó chạy `database/seed_sqlserver.sql` nếu cần dữ liệu mẫu. Lưu ý: script schema xóa và tạo lại bảng. Python kết nối bằng Windows Authentication.
+
+**2. Mở 3 cửa sổ Git Bash tại thư mục dự án**, mỗi cửa sổ chạy một máy chủ:
+
+```bash
+# API khóa học (cổng 5000)
+cd backend && npm install && node server.js
+```
+
+```bash
+# API tài khoản và quiz (cổng 5001)
+cd backend/python_auth
+py -m pip install flask flask-cors pyodbc bcrypt pyjwt python-dotenv
+AUTH_PORT=5001 py app.py
+```
+
+```bash
+# Giao diện (cổng 5173)
+cd frontend && npm install && npm run dev
+```
+
+**3.** Mở http://localhost:5173. Nếu chưa có SQL Server, có thể dùng nút **Vào chế độ demo** ở trang đăng nhập (không kiểm tra tài khoản).
+
+Trên Windows, nếu đường dẫn thư mục có ký tự `&` làm lệnh `npm run dev` lỗi, dùng `node node_modules/vite/bin/vite.js`.
 
 ---
 
@@ -59,5 +90,7 @@ Dự án xây dựng nền tảng học tập trực tuyến hỗ trợ Giảng 
 ---
 
 ## 📂 Cấu trúc thư mục
-- `docs/`: Chứa tài liệu phân tích thiết kế (Use Case, ERD, SRS, kiểm tra tính thống nhất, User Flow & UI, báo cáo Sprint).
-- `src/`: Chứa mã nguồn ứng dụng (Frontend & Backend).
+- `frontend/`: giao diện React.
+- `backend/`: API Node.js; `backend/python_auth/`: API Flask.
+- `database/`: script tạo bảng và dữ liệu mẫu.
+- `docs/`: tài liệu phân tích, thiết kế.
