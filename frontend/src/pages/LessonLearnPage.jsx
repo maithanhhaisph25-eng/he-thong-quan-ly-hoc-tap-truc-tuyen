@@ -51,6 +51,16 @@ const DEFAULT_QUIZ_QUESTIONS = [
     options: ["Pull Request", "Stash", "Rebase", "Cherry-pick"],
     correctAnswer: "Pull Request",
   },
+  {"id": "q3", "question": "Scrum Master có nhiệm vụ chính là gì?", "options": ["Giúp nhóm làm đúng Scrum và gỡ vướng mắc", "Viết toàn bộ code", "Quyết định lương", "Thiết kế logo"], "correctAnswer": "Giúp nhóm làm đúng Scrum và gỡ vướng mắc"},
+  {"id": "q4", "question": "Ai quyết định thứ tự ưu tiên của Product Backlog?", "options": ["Scrum Master", "Product Owner", "Tester", "Khách truy cập"], "correctAnswer": "Product Owner"},
+  {"id": "q5", "question": "Daily Scrum thường kéo dài tối đa bao lâu?", "options": ["1 giờ", "2 giờ", "15 phút", "Cả buổi sáng"], "correctAnswer": "15 phút"},
+  {"id": "q6", "question": "Lệnh nào tạo nhánh mới và chuyển sang nhánh đó?", "options": ["git commit -m", "git push", "git status", "git checkout -b"], "correctAnswer": "git checkout -b"},
+  {"id": "q7", "question": "Lệnh nào tải thay đổi mới từ GitHub và gộp vào máy?", "options": ["git pull", "git add", "git init", "git log"], "correctAnswer": "git pull"},
+  {"id": "q8", "question": "SDLC là viết tắt của gì?", "options": ["Ngôn ngữ truy vấn dữ liệu", "Vòng đời phát triển phần mềm", "Chuẩn thiết kế giao diện", "Công cụ kiểm thử"], "correctAnswer": "Vòng đời phát triển phần mềm"},
+  {"id": "q9", "question": "Mô hình nào làm tuần tự từng giai đoạn?", "options": ["Scrum", "Kanban", "Waterfall", "Agile"], "correctAnswer": "Waterfall"},
+  {"id": "q10", "question": "Yêu cầu nào là phi chức năng?", "options": ["Đăng ký khóa học", "Đăng nhập", "Nộp bài quiz", "Trang tải dưới 2 giây"], "correctAnswer": "Trang tải dưới 2 giây"},
+  {"id": "q11", "question": "Kiểm thử từng hàm riêng lẻ gọi là gì?", "options": ["Unit test", "Kiểm thử chấp nhận", "Kiểm thử hệ thống", "Kiểm thử tải"], "correctAnswer": "Unit test"},
+  {"id": "q12", "question": "Sự kiện nào để nhóm rút kinh nghiệm sau Sprint?", "options": ["Sprint Planning", "Sprint Retrospective", "Daily Scrum", "Release"], "correctAnswer": "Sprint Retrospective"},
 ];
 
 export default function LessonLearnPage() {
@@ -634,14 +644,20 @@ export default function LessonLearnPage() {
             ) : (
               <>
                 {quizQuestions.map((q, index) => (
-                  <div key={q.id} style={{ marginBottom: "14px" }}>
+                  <div key={q.id} className="qz-q" style={{ marginBottom: "14px", animationDelay: `${index * 0.08}s` }}>
                     <p style={{ fontWeight: "bold", marginBottom: "6px" }}>
                       Câu {index + 1}: {q.question}
                     </p>
                     {q.options.map((opt) => (
                       <label
                         key={opt}
-                        style={{ display: "block", marginBottom: "4px", cursor: "pointer" }}
+                        className={`qz-opt ${
+                          submittedResult
+                            ? opt === q.correctAnswer
+                              ? "right"
+                              : selectedAnswers[q.id] === opt ? "wrong" : ""
+                            : selectedAnswers[q.id] === opt ? "picked" : ""
+                        }`}
                       >
                         <input
                           type="radio"
@@ -707,6 +723,23 @@ export default function LessonLearnPage() {
                     <p style={{ margin: "0 0 6px 0", fontWeight: "bold" }}>
                       Đã nộp bài thành công!
                     </p>
+                    <span className="qz-face">
+                      {submittedResult.score >= 8 ? "🥳" : submittedResult.score >= 5 ? "😎" : "💪"}
+                    </span>
+                    {submittedResult.score >= 5 &&
+                      Array.from({ length: 30 }, (_, i) => (
+                        <span
+                          key={i}
+                          className="qz-confetti"
+                          aria-hidden="true"
+                          style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 10) * 0.15}s` }}
+                        >
+                          {["🎉", "⭐", "🎈", "✨"][i % 4]}
+                        </span>
+                      ))}
+                    <button type="button" onClick={() => { setSelectedAnswers({}); setSubmittedResult(null); }}>
+                      Làm lại
+                    </button>
                     <p style={{ margin: 0 }}>
                       Số câu đúng: {submittedResult.correctCount}/{submittedResult.total} — Điểm:{" "}
                       <strong>{submittedResult.score}/10</strong>
