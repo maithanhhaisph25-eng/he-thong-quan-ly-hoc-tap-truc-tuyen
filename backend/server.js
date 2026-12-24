@@ -171,7 +171,10 @@ app.post('/api/courses/:id/lessons', (req, res) => {
   });
 });
 
-app.put('/api/courses/:id/lessons/:lessonId', (req, res) => {
+app.put('/api/courses/:id/lessons/:lessonId', (req, res) => { 
+ if (typeof req.body.title !== 'string' || !req.body.title.trim()) {
+    return res.status(400).json({ message: 'Thiếu tên bài học' });
+}
   withCourse(req, res, (course, save) => {
     const lesson = course.lessons.find((l) => String(l.id) === req.params.lessonId);
     if (!lesson) return res.status(404).json({ message: 'Không tìm thấy bài học' });
