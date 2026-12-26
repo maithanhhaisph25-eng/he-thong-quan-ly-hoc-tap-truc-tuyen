@@ -5,8 +5,7 @@
 - Nhóm: 9
 - Đề tài: Hệ thống quản lý học tập trực tuyến
 - Mô tả: Mini LMS là website học trực tuyến quy mô nhỏ dành cho giảng viên và sinh viên. Giảng viên quản lý khóa học, bài học và câu hỏi quiz. Sinh viên tìm khóa học, đăng ký học, học bài và làm quiz.
-- Công nghệ: React, Vite, Node.js (Express), Python (Flask), SQL Server
-- Công cụ: VS Code, Git Bash
+- Công nghệ: React, Vite, Node.js (Express), Python (Flask), SQL Server, VS Code, Git Bash
 - Link Jira: https://maithanhhaisph25.atlassian.net/jira/software/projects/HTQLHTTT/boards/3
 
 ## Cài đặt và chạy
